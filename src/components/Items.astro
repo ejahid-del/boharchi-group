@@ -11,7 +11,7 @@ const Tag = level === 3 ? 'h3' : 'h4';
   {items.map((it, i) => (
     <li class="item" data-reveal="up" data-delay={(i % cols) * 0.06}>
       {numbered && <span class="item__n">{String(i + 1).padStart(2, '0')}</span>}
-      {it.icon && <Image class="item__icon" src={img(`icones/${it.icon}`)} alt="" width={112} />}
+      {it.icon && <Image class="item__icon" src={img(`icones/${it.icon}`)} alt="" aria-hidden="true" width={112} />}
       <Tag class:list={['item__title', { 'item__title--upper': upper }]}>{it.title}</Tag>
       {it.text && <p class="item__text">{it.text}</p>}
     </li>

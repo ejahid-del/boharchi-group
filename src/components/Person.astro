@@ -2,12 +2,14 @@
 import { Image } from 'astro:assets';
 import type { Person } from '../data/content';
 import { img } from '../lib/images';
-interface Props { person: Person; lead?: boolean }
-const { person: p, lead = false } = Astro.props;
+import { tr, type Lang } from '../i18n';
+interface Props { person: Person; lead?: boolean; lang: Lang }
+const { person: p, lead = false, lang } = Astro.props;
+const t = tr(lang);
 ---
 <article class:list={['person', { 'person--lead': lead }]} data-reveal="up">
   <div class="person__photo">
-    <Image src={img(`equipe/${p.slug}`)} alt={`Portrait de ${p.name}, ${p.role}`} width={lead ? 560 : 360} />
+    <Image src={img(`equipe/${p.slug}`)} alt={`${lang === 'en' ? 'Portrait of ' : /^[AEIOUYÉÈÀ]/i.test(p.name) ? 'Portrait d’' : 'Portrait de '}${p.name.replace(/\b([A-ZÀ-Ý]{2,})\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase())}, ${p.role}`} width={lead ? 560 : 360} />
   </div>
   <div class="person__copy" style={lead ? undefined : 'display:grid;gap:0.7rem'}>
     {p.group && <p class="person__group">{p.group}</p>}

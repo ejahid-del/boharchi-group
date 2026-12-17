@@ -3,24 +3,49 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, setTransition, stopScroll, startScroll, ease, isTouch, prefersReducedMotion } from '../engine';
-import { chapters } from '../data/site';
+import { curtainLabels } from '../i18n';
 
 gsap.registerPlugin(ScrollTrigger);
 
-/* ── Titre affiché sur le rideau pendant la transition ── */
 const base = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
-const labels = new Map<string, { code: string; title: string }>([['/', { code: 'BOHARCHI GROUP', title: 'Accueil' }], ['/contact/', { code: 'C.06', title: 'Contact' }]]);
-chapters.forEach((ch) => ch.items.forEach((it) => {
-  const path = it.href.split('#')[0];
-  if (!labels.has(path)) labels.set(path, { code: `${ch.letter}.${it.code}`, title: it.label });
-}));
-labels.set('/identite/', { code: 'A', title: 'Identité' });
-let next = { code: '', title: '' };
+const labels = curtainLabels(); // chemins sans base → { code, title }
+const strip = (pathname: string) => {
+  const p = base && pathname.startsWith(base) ? pathname.slice(base.length) : pathname;
+  return p || '/';
+};
 
+/* ── Photos associées aux pages (JSON rendu dans chaque page) ── */
+let mediaCache: Record<string, string> | null = null;
+const media = () => {
+  if (mediaCache) return mediaCache;
+  try { mediaCache = JSON.parse(document.getElementById('route-media')?.textContent || '{}'); } catch { mediaCache = {}; }
+  return mediaCache!;
+};
+const mediaFor = (url: string) => {
+  try { return media()[new URL(url, location.href).pathname] ?? ''; } catch { return ''; }
+};
+const preloaded = new Set<string>();
+const preload = (src: string) => {
+  if (!src || preloaded.has(src)) return;
+  preloaded.add(src);
+  const i = new Image(); i.decoding = 'async'; i.src = src;
+};
+function preloadOnIntent() {
+  const handler = (e: Event) => {
+    const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (a && a.origin === location.origin) preload(mediaFor(a.href));
+  };
+  document.addEventListener('pointerover', handler, { passive: true });
+  document.addEventListener('focusin', handler);
+}
+
+/* ── Rideau : les deux dalles du symbole arrivent en diagonale avec la photo de la page suivante ── */
+let next = { code: '', title: '', img: '' };
 function curtainTransition() {
   document.addEventListener('astro:before-preparation', (e) => {
-    const path = (e as unknown as { to: URL }).to.pathname.replace(base, '') || '/';
-    next = labels.get(path) ?? { code: 'BOHARCHI GROUP', title: '' };
+    const to = (e as unknown as { to: URL }).to;
+    const l = labels[strip(to.pathname)] ?? { code: 'BOHARCHI GROUP', title: '' };
+    next = { ...l, img: mediaFor(to.href) };
   });
   setTransition({
     leave: (c) => {
@@ -30,14 +55,15 @@ function curtainTransition() {
       const label = c.querySelector('.curtain__label');
       c.querySelector('.curtain__code')!.textContent = next.code;
       c.querySelector('.curtain__title')!.textContent = next.title;
+      c.querySelectorAll<HTMLElement>('.curtain__img').forEach((el) => { el.style.backgroundImage = next.img ? `url("${next.img}")` : 'none'; });
       return gsap.timeline()
         .set(c, { autoAlpha: 1 })
         .set(fill, { opacity: 0 })
-        .set(label, { opacity: 0, y: 16 })
-        .fromTo(a, { xPercent: 70, yPercent: -70 }, { xPercent: 0, yPercent: 0, duration: 0.85, ease: ease.inOut }, 0)
-        .fromTo(b, { xPercent: -70, yPercent: 70 }, { xPercent: 0, yPercent: 0, duration: 0.85, ease: ease.inOut }, 0)
-        .to(fill, { opacity: 1, duration: 0.22, ease: 'none' }, 0.62)
-        .to(label, { opacity: 1, y: 0, duration: 0.45, ease: ease.out }, 0.55);
+        .set(label, { opacity: 0, y: 18 })
+        .fromTo(a, { xPercent: 62, yPercent: -62 }, { xPercent: 0, yPercent: 0, duration: 0.9, ease: ease.inOut }, 0)
+        .fromTo(b, { xPercent: -62, yPercent: 62 }, { xPercent: 0, yPercent: 0, duration: 0.9, ease: ease.inOut }, 0.04)
+        .to(fill, { opacity: 1, duration: 0.3, ease: 'none' }, 0.6)
+        .to(label, { opacity: 1, y: 0, duration: 0.5, ease: ease.out }, 0.62);
     },
     enter: (c) => {
       const a = c.querySelector('.curtain__slab--a');
@@ -45,12 +71,41 @@ function curtainTransition() {
       const fill = c.querySelector('.curtain__fill');
       const label = c.querySelector('.curtain__label');
       return gsap.timeline()
-        .to(label, { opacity: 0, y: -12, duration: 0.3, ease: ease.soft }, 0)
-        .to(fill, { opacity: 0, duration: 0.2, ease: 'none' }, 0.12)
-        .to(a, { xPercent: -70, yPercent: 70, duration: 0.95, ease: ease.inOut }, 0.1)
-        .to(b, { xPercent: 70, yPercent: -70, duration: 0.95, ease: ease.inOut }, 0.1)
+        .to(label, { opacity: 0, y: -14, duration: 0.3, ease: ease.soft }, 0)
+        .to(fill, { opacity: 0, duration: 0.25, ease: 'none' }, 0.1)
+        .to(a, { xPercent: -62, yPercent: 62, duration: 1, ease: ease.inOut }, 0.1)
+        .to(b, { xPercent: 62, yPercent: -62, duration: 1, ease: ease.inOut }, 0.14)
         .set(c, { autoAlpha: 0 });
     },
+  });
+}
+
+/* ── Thème : noir & blanc ou « plan bleu », bascule en coupe oblique ── */
+const THEME_KEY = 'boharchi-theme';
+function applyTheme() {
+  let v: string | null = null;
+  try { v = localStorage.getItem(THEME_KEY); } catch { /* stockage indisponible */ }
+  const on = v === 'couleur';
+  const h = document.documentElement;
+  if (on) h.dataset.theme = 'couleur'; else delete h.dataset.theme;
+  document.querySelectorAll('[data-theme-toggle]').forEach((b) => b.setAttribute('aria-pressed', String(on)));
+}
+function themeToggle() {
+  document.addEventListener('astro:after-swap', applyTheme);
+  onPage(() => {
+    applyTheme();
+    const btns = [...document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')];
+    const click = () => {
+      const on = document.documentElement.dataset.theme !== 'couleur';
+      try { localStorage.setItem(THEME_KEY, on ? 'couleur' : 'nb'); } catch { /* ignore */ }
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+      if (doc.startViewTransition && !prefersReducedMotion()) {
+        document.documentElement.classList.add('theme-wipe');
+        doc.startViewTransition(applyTheme).finished.finally(() => document.documentElement.classList.remove('theme-wipe'));
+      } else applyTheme();
+    };
+    btns.forEach((b) => b.addEventListener('click', click));
+    return () => btns.forEach((b) => b.removeEventListener('click', click));
   });
 }
 
@@ -68,7 +123,7 @@ function headerOnScroll() {
   document.addEventListener('astro:after-swap', () => { hidden = false; });
 }
 
-/* ── Sommaire plein écran, accessible (focus piégé, Échap, retour du focus) ── */
+/* ── Sommaire plein écran : accessible, avec l'aperçu photo de la rubrique survolée ── */
 function menu() {
   onPage(() => {
     const panel = document.querySelector<HTMLElement>('[data-menu]');
@@ -77,6 +132,37 @@ function menu() {
     if (!panel || !openBtn || !closeBtn) return;
     const reduced = prefersReducedMotion();
     let open = false;
+
+    // Aperçu : le symbole montre la photo de la rubrique survolée.
+    const vis = panel.querySelector<HTMLElement>('[data-som-visual]');
+    const slabs = vis ? [...vis.querySelectorAll<HTMLElement>('.symbol__slab')] : [];
+    const imgs = slabs.map((s) => s.querySelector('img')!);
+    const codeEl = vis?.querySelector('[data-som-code]');
+    const titleEl = vis?.querySelector('[data-som-title]');
+    let shown = '';
+    const showPreview = (url: string, code: string, title: string, animate = true) => {
+      if (!vis) return;
+      const src = mediaFor(url);
+      if (codeEl) codeEl.textContent = code;
+      if (titleEl) titleEl.textContent = title;
+      if (!src || src === shown) return;
+      shown = src;
+      if (reduced || !animate) { imgs.forEach((i) => { i.src = src; }); gsap.set(slabs, { xPercent: 0, yPercent: 0, autoAlpha: 1 }); return; }
+      gsap.killTweensOf(slabs);
+      gsap.timeline()
+        .to(slabs[0], { xPercent: 16, yPercent: -16, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 0)
+        .to(slabs[1], { xPercent: -16, yPercent: 16, autoAlpha: 0, duration: 0.22, ease: 'power2.in' }, 0)
+        .add(() => imgs.forEach((i) => { i.src = src; }))
+        .fromTo(slabs[0], { xPercent: -16, yPercent: 16 }, { xPercent: 0, yPercent: 0, autoAlpha: 1, duration: 0.7, ease: ease.out })
+        .fromTo(slabs[1], { xPercent: 16, yPercent: -16 }, { xPercent: 0, yPercent: 0, autoAlpha: 1, duration: 0.7, ease: ease.out }, '<0.05');
+    };
+    const links = [...panel.querySelectorAll<HTMLAnchorElement>('.som__list a')];
+    const onIntent = (e: Event) => {
+      const a = e.currentTarget as HTMLAnchorElement;
+      showPreview(a.href, a.dataset.somCode || '', a.querySelector('.roll span')?.textContent || '');
+    };
+    links.forEach((a) => { a.addEventListener('pointerenter', onIntent); a.addEventListener('focus', onIntent); });
+
     const focusables = () => [...panel.querySelectorAll<HTMLElement>('a[href], button:not([disabled])')];
     const onKey = (e: KeyboardEvent) => {
       if (!open) return;
@@ -90,9 +176,12 @@ function menu() {
       if (open) return; open = true;
       panel.hidden = false; openBtn.setAttribute('aria-expanded', 'true');
       document.documentElement.classList.add('menu-open'); stopScroll();
+      const here = labels[strip(location.pathname)];
+      showPreview(location.href, here?.code ?? '', here?.title ?? '', false);
       if (!reduced) {
         gsap.fromTo(panel, { clipPath: 'polygon(100% 0%, 100% 0%, 100% 0%, 100% 0%)' }, { clipPath: 'polygon(-100% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: 0.9, ease: ease.inOut, clearProps: 'clipPath' });
         gsap.fromTo(panel.querySelectorAll('[data-menu-line]'), { autoAlpha: 0, x: 30, y: -30 }, { autoAlpha: 1, x: 0, y: 0, duration: 1, ease: ease.out, stagger: 0.07, delay: 0.3 });
+        if (vis) gsap.fromTo(slabs, { xPercent: (i) => (i ? -40 : 40), yPercent: (i) => (i ? 40 : -40), autoAlpha: 0 }, { xPercent: 0, yPercent: 0, autoAlpha: 1, duration: 1.2, ease: ease.out, delay: 0.35, stagger: 0.06 });
       }
       requestAnimationFrame(() => closeBtn.focus());
     };
@@ -114,11 +203,41 @@ function menu() {
     return () => {
       openBtn.removeEventListener('click', onOpen); closeBtn.removeEventListener('click', onClose);
       document.removeEventListener('keydown', onKey); document.removeEventListener('astro:before-preparation', onNav);
+      links.forEach((a) => { a.removeEventListener('pointerenter', onIntent); a.removeEventListener('focus', onIntent); });
     };
   });
 }
 
-/* ── Signature : la photo vue à travers les deux dalles du symbole ──
+/* ── Aperçu en forme de symbole qui suit le pointeur sur les listes de rubriques ── */
+function indexPreview() {
+  onPage(() => {
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('a.index__link')];
+    if (!links.length || isTouch() || prefersReducedMotion()) return;
+    const box = document.createElement('div');
+    box.className = 'preview'; box.setAttribute('aria-hidden', 'true');
+    const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
+    box.appendChild(im); document.body.appendChild(box);
+    const x = gsap.quickTo(box, 'x', { duration: 0.6, ease: 'power3.out' });
+    const y = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3.out' });
+    const rot = gsap.quickTo(box, 'rotate', { duration: 0.8, ease: 'power3.out' });
+    let lastX = 0; let px = 0; let py = 0; let visible = false;
+    const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; x(px); y(py); rot(gsap.utils.clamp(-10, 10, (px - lastX) * 0.5)); lastX = px; };
+    const showBox = (e: Event) => {
+      const src = mediaFor((e.currentTarget as HTMLAnchorElement).href);
+      if (!src) return;
+      if (im.src !== new URL(src, location.href).href) im.src = src;
+      if (!visible) { visible = true; gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.5, ease: ease.out }); }
+    };
+    const hideBox = () => { if (!visible) return; visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.8, duration: 0.35, ease: ease.out }); };
+    gsap.set(box, { scale: 0.8 });
+    links.forEach((a) => { a.addEventListener('pointerenter', showBox); a.addEventListener('pointerleave', hideBox); });
+    addEventListener('pointermove', move, { passive: true });
+    const off = onScroll(() => { const el = document.elementFromPoint(px, py); if (!el || !el.closest('a.index__link')) hideBox(); });
+    return () => { removeEventListener('pointermove', move); off(); box.remove(); links.forEach((a) => { a.removeEventListener('pointerenter', showBox); a.removeEventListener('pointerleave', hideBox); }); };
+  });
+}
+
+/* ── Signature : la photo vue à travers les deux dalles du symbole (accueil) ──
    Un seul pilote : intro (open 1→0), défilement (sep 0→1) et repos (pointeur, temps). */
 function symbolDriver() {
   onPage(({ intro }) => {
@@ -132,7 +251,7 @@ function symbolDriver() {
     const apply = () => {
       const w = root.clientWidth;
       const t = gsap.ticker.time;
-      const drift = (Math.sin(t * 0.45) * 0.004 + st.ix * 0.016) * w; // respiration du plan de coupe
+      const drift = (Math.sin(t * 0.45) * 0.009 + st.ix * 0.016) * w; // respiration du plan de coupe
       const d = (st.open * 0.24 + st.sep * 0.06) * w + drift;
       gsap.set(slabs[0], { x: d, y: -d });
       gsap.set(imgs[0], { x: -d, y: d });
@@ -153,7 +272,7 @@ function symbolDriver() {
       const r = gsap.ticker.deltaRatio();
       if (touch) aim.x *= Math.pow(0.9, r);
       st.ix += (aim.x - st.ix) * (1 - Math.pow(0.94, r));
-      if (st.open < 0.999) return; // l'intro pilote encore
+      if (st.open < 0.999) return;
       apply();
     };
     const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) });
@@ -197,11 +316,14 @@ function registerFilters() {
     const chips = [...root.querySelectorAll<HTMLButtonElement>('[data-filter]')];
     const rows = [...root.querySelectorAll<HTMLElement>('[data-cat]')];
     const count = root.querySelector<HTMLElement>('[data-count-label]');
+    const en = count?.dataset.lang === 'en';
     const apply = (cat: string) => {
       let n = 0;
       rows.forEach((r) => { const show = cat === 'all' || r.dataset.cat === cat; r.hidden = !show; if (show) n++; });
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === cat)));
-      if (count) count.textContent = `${n} référence${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${rows.length}`;
+      if (count) count.textContent = en
+        ? `${n} reference${n > 1 ? 's' : ''} shown out of ${rows.length}`
+        : `${n} référence${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${rows.length}`;
       ScrollTrigger.refresh();
     };
     const handlers = chips.map((c) => { const h = () => apply(c.dataset.filter!); c.addEventListener('click', h); return () => c.removeEventListener('click', h); });
@@ -210,9 +332,12 @@ function registerFilters() {
 }
 
 export function setupMotion() {
+  preloadOnIntent();
   curtainTransition();
+  themeToggle();
   headerOnScroll();
   menu();
+  indexPreview();
   symbolDriver();
   counters();
   marquee();

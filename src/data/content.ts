@@ -124,7 +124,7 @@ export const equipe = {
       ],
     },
     {
-      slug: 'martin-noguera', name: 'Martín NOGUERA', role: 'Architecte', focus: 'Conception & développement · BIM Manager', group: 'Conception architecturale',
+      slug: 'martin-noguera', name: 'Martín NOGUERA', role: 'Architecte', focus: 'Conception & développement', group: 'Conception architecturale',
       bio: [
         'Architecte espagnol associant expertise en conception architecturale, modélisation des informations du bâtiment (BIM), développement numérique et coordination technique. Responsable des méthodologies BIM, de la coordination des maquettes numériques pluridisciplinaires et de la cohérence entre conception architecturale, données d’ingénierie et documents d’exécution tout au long du projet.',
       ],
@@ -160,10 +160,12 @@ export const equipe = {
         people: [{ name: 'Lina BOUHARAOUI', role: 'Responsable design intérieur' }, { name: 'Fatima Zahra MANIE', role: 'Designer d’intérieur junior' }],
       },
       {
-        label: 'Technique & suivi de chantier', sub: 'Coordination technique',
-        people: [{ name: 'Badr MIMOUNI', role: 'Technicien BET · Coordination technique' }, { name: 'Kawtar ARDOUNI', role: 'Dessinatrice en architecture' }, { name: '5 agents de chantier', role: 'Interventions sur site' }],
+        label: 'Technique & suivi de chantier', sub: '',
+        people: [{ name: 'Badr MIMOUNI', role: 'Technicien BET · Coordination technique' }, { name: '5 agents de chantier', role: 'Interventions sur site' }],
       },
     ],
+    // Nœud commun aux sous-équipes Architecture et Design intérieur (plaquette p. 11).
+    shared: { label: 'Architecture & design', name: 'Kawtar ARDOUNI', role: 'Dessinatrice en architecture' } as { label: string; name: string; role: string } | undefined,
     missions: { label: 'Missions AMO & OPC', text: 'Coordination par l’ingénierie avec l’architecture et le design intérieur' },
     result: { label: 'Réalisation intégrée des projets', text: 'Stratégie · Conception · Ingénierie · Exécution' },
   },

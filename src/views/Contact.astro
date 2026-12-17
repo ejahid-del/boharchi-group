@@ -1,0 +1,53 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import { chapters, content, route, tr, type Lang } from '../i18n';
+import { href } from '../lib/url';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { contact: c6, cover, quiSommesNous } = content(lang);
+const crumbs = [{ name: c6.title, path: route('contact', lang) }];
+---
+<Base
+  lang={lang}
+  route="contact"
+  title={t('Contact, cabinet d’architecture à Casablanca', 'Contact, architecture firm in Casablanca')}
+  description={t(
+    'Votre prochaine ambition, notre prochain défi. BOHARCHI GROUP, architecture, ingénierie et management de projet, Casablanca, Maroc.',
+    'Your next ambition, our next challenge. BOHARCHI GROUP, architecture, engineering and project management, Casablanca, Morocco.',
+  )}
+  crumbs={crumbs}
+  schema={[{ '@type': 'ContactPage', name: t('Contact BOHARCHI GROUP', 'Contact BOHARCHI GROUP'), about: { '@type': 'Organization', name: 'BOHARCHI GROUP' } }]}
+>
+  <PageHero lang={lang} letter="C" code=".06" kicker={t('Cabinet d’architecture et d’ingénierie à Casablanca, Maroc', 'Architecture and engineering firm in Casablanca, Morocco')} title={c6.title} lead={c6.lead} image={img('photos/afrique-panorama')} alt={t('Panorama d’un site d’infrastructures, bassins et éoliennes à l’horizon', 'Panorama of an infrastructure site, basins and wind turbines on the horizon')} crumbs={crumbs} position="50% 60%">
+    <p data-reveal="up" data-intro data-delay="0.3">{quiSommesNous.body[1]}</p>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="coordonnees">
+    <div class="wrap grid" style="row-gap: 3rem">
+      <div style="grid-column: 1 / span 5">
+        <h2 class="h-l" id="coordonnees" data-split="lines">BOHARCHI GROUP</h2>
+        <dl class="contact-card" style="margin-top: 2rem" data-reveal="up">
+          <dt>{t('Siège', 'Head office')}</dt>
+          <dd>{cover.place}</dd>
+          <dt>{t('Domaines', 'Disciplines')}</dt>
+          <dd>{cover.disciplines.map((d) => d.title).join(' · ')}</dd>
+          <dt>{t('Secteur', 'Sector')}</dt>
+          <dd>{cover.sector}</dd>
+        </dl>
+      </div>
+      <div style="grid-column: 7 / -1" data-reveal="up" data-delay="0.1">
+        <SectionHead title={t('Explorer le sommaire', 'Explore the contents')} level={3} />
+        <ul>
+          {chapters(lang).flatMap((ch) => ch.items.map((it) => (
+            <li><a class="index__link" href={href(it.href)} data-preview-route={it.href}><span class="index__code">{ch.letter}.{it.code}</span><span class="index__label">{it.label}</span><span class="index__arrow" aria-hidden="true">→</span></a></li>
+          )))}
+        </ul>
+      </div>
+    </div>
+  </section>
+</Base>

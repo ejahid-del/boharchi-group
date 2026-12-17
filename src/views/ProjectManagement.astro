@@ -1,0 +1,60 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Items from '../components/Items.astro';
+import Cta from '../components/Cta.astro';
+import { content, route, tr, type Lang } from '../i18n';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { managementDeProjet: b } = content(lang);
+const crumbs = [{ name: 'Expertise', path: route('expertise', lang) }, { name: b.title, path: route('pm', lang) }];
+---
+<Base
+  lang={lang}
+  route="pm"
+  title={t('Management de projet et AMO au Maroc', 'Project management in Morocco')}
+  description={t(
+    'Représentation du maître d’ouvrage, AMO, études, coûts, planning, travaux et OPC : de la stratégie d’investissement à la mise en exploitation.',
+    'Owner’s representation, design management, cost and programme control, construction management and OPC, from investment strategy to opening.',
+  )}
+  crumbs={crumbs}
+  schema={[{ '@type': 'Service', name: t('Management de projet et assistance à maîtrise d’ouvrage (AMO)', 'Project management and owner’s representation'), serviceType: t('Management de projet', 'Project management'), provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: t('Maroc', 'Morocco') }]}
+>
+  <PageHero lang={lang} letter="B" code=".01" kicker={t('AMO et management de projet hôtelier au Maroc', 'Owner’s representation and hospitality project management in Morocco')} title={b.title} lead={b.lead} image={img('photos/tour-chantier')} alt={t('Bâtiment hôtelier en cours de construction, structure vitrée et chantier au premier plan', 'Hotel building under construction, glazed structure and the site in the foreground')} crumbs={crumbs} position="50% 55%">
+    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="services">
+    <div class="wrap">
+      <SectionHead id="services" code="B.01" title={b.servicesTitle} lead={b.quote} text={b.servicesLead} />
+      <div class="stack__cell stack__cell--dark" style="margin-bottom: 2.5rem" data-reveal="up">
+        <h3>{b.hub.title}</h3><p>{b.hub.text}</p>
+      </div>
+      <div class="services">
+        {b.services.map((s, i) => (
+          <section class="service" aria-labelledby={`svc-${i}`} data-reveal="up" data-delay={i * 0.08}>
+            <p class="service__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="service__title" id={`svc-${i}`}>{s.title}</h3>
+            <ul class="ticks">{s.items.map((it) => <li>{it}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <div class="stack__cell stack__cell--band" style="margin-top: 2.5rem" data-reveal="up">
+        <h3>{b.result.label}</h3><p style="color:var(--c-fg)">{b.result.text}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="indicateurs">
+    <div class="wrap">
+      <SectionHead id="indicateurs" title={b.indicatorsTitle} />
+      <Items items={b.indicators} cols={6} upper />
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>

@@ -18,7 +18,8 @@ export default defineConfig({
       priority: 0.7,
       serialize(item) {
         const path = new URL(item.url).pathname.replace(BASE === '/' ? '' : BASE, '');
-        if (path === '/' || path === '') item.priority = 1;
+        if (path === '/' || path === '' || path === '/en/') item.priority = 1;
+        item.lastmod = new Date().toISOString();
         return item;
       },
     }),

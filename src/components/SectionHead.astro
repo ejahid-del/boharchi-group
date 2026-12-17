@@ -6,7 +6,7 @@ const solo = !code;
 ---
 <div class:list={['sh', { 'sh--solo': solo }]}>
   {code && <p class="sh__code" aria-hidden="true">{code}</p>}
-  <Tag class="sh__title" id={id} data-split="lines">{code && <span class="sr-only">{code} · </span>}{title}</Tag>
-  {lead.length > 0 && <p class="lead sh__lead" data-split="lines" data-delay="0.1">{lead.map((l) => <span>{l}</span>)}</p>}
+  <Tag class="sh__title" id={id} data-split="lines">{title}</Tag>
+  {lead.length > 0 && <p class="lead sh__lead" data-split="lines" data-delay="0.1">{lead.map((l) => <span>{l}{' '}</span>)}</p>}
   {text && <p class="sh__text" data-reveal="up" data-delay="0.15">{text}</p>}
 </div>

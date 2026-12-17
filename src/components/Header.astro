@@ -1,54 +1,80 @@
 ---
 import symbol from '../assets/logo/symbol.svg?raw';
-import { chapters, primaryNav, site } from '../data/site';
-import { cover } from '../data/content';
+import { chapters, content, primaryNav, route, tr, type Lang, type RouteKey } from '../i18n';
 import { href, stripBase } from '../lib/url';
 
+interface Props { lang: Lang; route: RouteKey }
+const { lang, route: key } = Astro.props;
+const t = tr(lang);
+const c = content(lang);
 const here = stripBase(Astro.url.pathname);
-const isCurrent = (match: string) => (match === '/' ? here === '/' : here.startsWith(match));
+const current = (item: { href: string; match: string }) => (here === item.href ? 'page' : here.startsWith(item.match) && item.match !== '/' && item.match !== '/en/' ? 'true' : undefined);
+const other: Lang = lang === 'fr' ? 'en' : 'fr';
+const otherHref = href(route(key === 'notFound' ? 'home' : key, other));
 ---
 <header class="hdr" data-hdr>
   <div class="wrap hdr__in">
-    <a class="brand" href={href('/')} aria-label="BOHARCHI GROUP, retour à l’accueil">
+    <a class="brand" href={href(route('home', lang))}>
       <span class="brand__mark" set:html={symbol} />
-      <span class="brand__name">BOHARCHI GROUP<small>{cover.place}</small></span>
+      <span class="brand__name">BOHARCHI GROUP<small>{c.cover.place}</small><span class="sr-only">, {t('accueil', 'home')}</span></span>
     </a>
-    <nav class="nav" aria-label="Navigation principale">
-      {primaryNav.map((item) => (
-        <a class="draw" href={href(item.href)} aria-current={isCurrent(item.match) ? 'page' : undefined}>{item.label}</a>
+    <nav class="nav" aria-label={t('Navigation principale', 'Main navigation')}>
+      {primaryNav(lang).map((item) => (
+        <a class="draw" href={href(item.href)} aria-current={current(item)}>{item.label}</a>
       ))}
     </nav>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sommaire" data-menu-open>
-      <span>Sommaire</span><span class="menu-btn__icon" aria-hidden="true"></span>
-    </button>
+    <div class="hdr__tools">
+      <a class="lang-switch" href={otherHref} hreflang={other} lang={other} data-astro-reload aria-label={t('English version', 'Version française')}>
+        <span class:list={{ 'is-on': lang === 'fr' }}>FR</span><span aria-hidden="true">/</span><span class:list={{ 'is-on': lang === 'en' }}>EN</span>
+      </a>
+      <button class="theme-switch" type="button" aria-pressed="false" data-theme-toggle title={t('Version en couleur', 'Colour version')}>
+        <span class="theme-switch__dot" aria-hidden="true"></span><span class="theme-switch__label">{t('Couleur', 'Colour')}</span>
+      </button>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sommaire" data-menu-open>
+        <span class="draw">{t('Sommaire', 'Contents')}</span><span class="menu-btn__icon" aria-hidden="true"></span>
+      </button>
+    </div>
   </div>
 </header>
 
-<div class="som" id="sommaire" role="dialog" aria-modal="true" aria-label="Sommaire du site" hidden data-menu data-lenis-prevent>
+<div class="som" id="sommaire" role="dialog" aria-modal="true" aria-label={t('Sommaire du site', 'Site contents')} hidden data-menu data-lenis-prevent>
   <div class="wrap som__top">
-    <a class="brand" href={href('/')} aria-label="BOHARCHI GROUP, retour à l’accueil">
+    <a class="brand" href={href(route('home', lang))}>
       <span class="brand__mark" set:html={symbol} />
-      <span class="brand__name">BOHARCHI GROUP</span>
+      <span class="brand__name">BOHARCHI GROUP<span class="sr-only">, {t('accueil', 'home')}</span></span>
     </a>
-    <button class="som__close" type="button" data-menu-close><span>Fermer</span><span class="som__x" aria-hidden="true"></span></button>
+    <button class="som__close" type="button" data-menu-close><span>{t('Fermer', 'Close')}</span><span class="som__x" aria-hidden="true"></span></button>
   </div>
   <div class="wrap som__body">
-    <p class="som__title" data-menu-line>Sommaire</p>
+    <p class="som__title" data-menu-line>{t('Sommaire', 'Contents')}</p>
+    <div class="som__grid">
     <div class="som__cols">
-      {chapters.map((ch) => (
+      {chapters(lang).map((ch) => (
         <section class="som__col" aria-labelledby={`som-${ch.letter}`} data-menu-line>
           <h2 class="som__letter" id={`som-${ch.letter}`}><b aria-hidden="true">{ch.letter}</b><span>{ch.title}</span></h2>
           <ul class="som__list">
             {ch.items.map((it) => (
-              <li><a href={href(it.href)}><span>{it.code}</span><span class="roll"><span>{it.label}</span><span aria-hidden="true">{it.label}</span></span></a></li>
+              <li><a href={href(it.href)} data-som-code={`${ch.letter}.${it.code}`}><span>{it.code}</span><span class="roll"><span>{it.label}</span><span aria-hidden="true">{it.label}</span></span></a></li>
             ))}
           </ul>
         </section>
       ))}
     </div>
+    <div class="som__visual" aria-hidden="true" data-som-visual>
+      <div class="symbol">
+        <div class="symbol__slab symbol__slab--a"><img class="symbol__img" alt="" decoding="async" /></div>
+        <div class="symbol__slab symbol__slab--b"><img class="symbol__img" alt="" decoding="async" /></div>
+      </div>
+      <p class="som__visual-label"><span data-som-code></span><span data-som-title></span></p>
+    </div>
+    </div>
     <div class="som__foot" data-menu-line>
-      <span>{site.name} · {cover.place}</span>
-      <a class="link" href={href('/contact/')}>C.06 · Contact</a>
+      <span>BOHARCHI GROUP · {c.cover.place}</span>
+      <span style="display:flex;gap:1.6rem;flex-wrap:wrap">
+        <button class="theme-switch theme-switch--menu" type="button" aria-pressed="false" data-theme-toggle><span class="theme-switch__dot" aria-hidden="true"></span><span class="theme-switch__label">{t('Version en couleur', 'Colour version')}</span></button>
+        <a class="link" href={otherHref} hreflang={other} lang={other} data-astro-reload>{t('English version', 'Version française')}</a>
+        <a class="link" href={href(route('contact', lang))}>C.06 · Contact</a>
+      </span>
     </div>
   </div>
 </div>

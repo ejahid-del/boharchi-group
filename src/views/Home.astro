@@ -1,0 +1,142 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Feature from '../components/Feature.astro';
+import Figures from '../components/Figures.astro';
+import Logos from '../components/Logos.astro';
+import Cta from '../components/Cta.astro';
+import { chapters, content, refs, route, tr, type Lang } from '../i18n';
+import { site } from '../data/site';
+import { href } from '../lib/url';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { cover, quiSommesNous, vision, projets, pourquoi, figures } = content(lang);
+const { current } = refs(lang);
+const tower = img('photos/tour-chantier');
+const [first, ...rest] = cover.tagline.split(' ');
+---
+<Base lang={lang} route="home" description={site.description[lang]}>
+  <section class="hero" aria-labelledby="hero-h1">
+    <div class="band" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__text">
+          <h1 class="hero__meta kicker" id="hero-h1" data-reveal="fade" data-intro><span>BOHARCHI GROUP</span>{' '}<span>{t('Architecture, ingénierie et AMO à Casablanca', 'Architecture, engineering and project management in Casablanca')}</span>{' '}<span>{cover.span}</span></h1>
+          <p class="hero__title" id="hero-title" data-split="lines" data-intro>{lang === 'fr' ? <>La complexité <em>est notre domaine</em></> : <>{first} <em>{rest.join(' ')}</em></>}</p>
+          <p class="hero__sub" data-split="lines" data-intro data-delay="0.25">{cover.sector}. {t('Architecture, ingénierie et management de projet.', 'Architecture, engineering and project management.')}</p>
+          <div class="hero__cta" data-reveal="up" data-intro data-delay="0.45">
+            <a class="btn" href={href(route('pm', lang))}>{t('Nos expertises', 'Our expertise')} <span class="btn__arrow" aria-hidden="true">→</span></a>
+            <a class="link" href={href(route('refs', lang))}>{t('Voir nos références', 'See our references')}</a>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <div class="symbol" data-symbol>
+            <div class="symbol__slab symbol__slab--a">
+              <Image class="symbol__img" src={tower} alt={t('Tour hôtelière en construction, façade vitrée vue en contre-plongée depuis le chantier', 'Hotel tower under construction, glazed facade seen from below on site')} widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" fetchpriority="high" data-critical />
+            </div>
+            <div class="symbol__slab symbol__slab--b" aria-hidden="true">
+              <Image class="symbol__img" src={tower} alt="" widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero__disciplines">
+        {cover.disciplines.map((d, i) => (
+          <div class="discipline" data-reveal="up" data-intro data-delay={0.55 + i * 0.08}>
+            <h2>{d.title}</h2>
+            <p>{d.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="qui">
+    <div class="wrap grid" style="row-gap: 3rem">
+      <p class="code" style="grid-column: 1 / span 2">{quiSommesNous.code}</p>
+      <div style="grid-column: 3 / -1">
+        <h2 class="sr-only" id="qui">{quiSommesNous.title}</h2>
+        <p class="statement" data-split="lines">{quiSommesNous.body[0]}</p>
+      </div>
+      <div class="prose muted" style="grid-column: 3 / span 5" data-reveal="up">
+        <p>{quiSommesNous.body[1]}</p>
+        <p style="margin-top:1.6rem"><a class="link" href={href(route('identity', lang))} style="color:var(--c-fg)">{t('Découvrir notre identité', 'Discover who we are')}</a></p>
+      </div>
+      <p class="lead" style="grid-column: 9 / -1; align-self: end" data-split="lines" data-delay="0.15">{quiSommesNous.quote.map((l) => <span>{l}{' '}</span>)}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="sommaire-titre">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="sommaire-titre" data-split="lines">{t('Sommaire', 'Contents')}</h2>
+        <p class="sh__text" data-reveal="up">{vision.lead[0]}. {vision.lead[1]}.</p>
+      </div>
+      <div class="index">
+        {chapters(lang).map((ch, i) => (
+          <section class="index__col" aria-labelledby={`idx-${ch.letter}`} data-reveal="up" data-delay={i * 0.1}>
+            <p class="index__letter" aria-hidden="true">{ch.letter}</p>
+            <h3 class="index__title" id={`idx-${ch.letter}`}>{ch.title}</h3>
+            <ul>
+              {ch.items.map((it) => (
+                <li><a class="index__link" href={href(it.href)}><span class="index__code">{ch.letter}.{it.code}</span><span class="index__label">{it.label}</span><span class="index__arrow" aria-hidden="true">→</span></a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="encours">
+    <div class="wrap">
+      <div class="sh">
+        <p class="sh__code" aria-hidden="true">{projets.code}</p>
+        <h2 class="sh__title" id="encours" data-split="lines">{projets.currentTitle}</h2>
+        <p class="lead sh__lead" data-split="lines">{projets.lead.map((l) => <span>{l}{' '}</span>)}</p>
+        <p class="sh__text" data-reveal="up">{projets.currentText}</p>
+      </div>
+      <div class="current" role="list">
+        {current.map((p) => (
+          <article class="current__row" role="listitem" data-reveal="up">
+            <h3 class="current__name">{p.project}</h3>
+            <p class="current__place">{p.place}</p>
+            <p class="current__year">{p.year}</p>
+            <p class="current__mission">{p.mission}<span>{p.detail}</span></p>
+          </article>
+        ))}
+      </div>
+      <div style="margin-top: 3rem">
+        <Figures items={projets.currentFigures.map((f) => ({ value: f.value, label: f.label }))} cols={3} />
+      </div>
+      <p style="margin-top: 2.5rem" data-reveal="up"><a class="btn" href={href(route('refs', lang))}>{t('Les 42 références', 'All 42 references')} <span class="btn__arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <Feature lines={vision.closing} image={img('photos/chantier-casque')} alt={t('Membre de l’équipe BOHARCHI GROUP sur un chantier, casque de sécurité marqué du logo', 'A BOHARCHI GROUP team member on site, wearing a safety helmet with the company logo')} position="50% 35%" />
+
+  <section class="sec sec--ink" aria-labelledby="chiffres">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="chiffres" data-split="lines">{t('Chiffres clés', 'Key figures')}</h2>
+        <p class="sh__text" data-reveal="up">{projets.figuresText}</p>
+      </div>
+      <Figures items={[0, 2, 4, 1, 3, 5].map((i) => figures[i])} cols={3} />
+    </div>
+  </section>
+
+  <section class="sec sec--tight" aria-labelledby="reseau">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="reseau" data-split="lines">{t('Un réseau établi', 'An established network')}</h2>
+        <p class="sh__text" data-reveal="up">{pourquoi.network}</p>
+      </div>
+    </div>
+    <Logos lang={lang} />
+  </section>
+
+  <Cta lang={lang} />
+</Base>

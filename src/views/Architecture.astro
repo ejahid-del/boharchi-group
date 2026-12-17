@@ -1,0 +1,88 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Items from '../components/Items.astro';
+import Steps from '../components/Steps.astro';
+import Domains from '../components/Domains.astro';
+import Deliverables from '../components/Deliverables.astro';
+import Cta from '../components/Cta.astro';
+import { content, route, tr, type Lang } from '../i18n';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { architectureDesign: b } = content(lang);
+const crumbs = [{ name: 'Expertise', path: route('expertise', lang) }, { name: b.title, path: route('arch', lang) }];
+const alts = lang === 'en'
+  ? ['Contemporary villa with white volumes, large glazing and a pool', 'Hotel lounge in neutral tones, bespoke furniture and integrated lighting', 'Facade detail: glazed curtain wall and aluminium profiles', 'Sculptural lounge chair and furniture design sketches', 'BIM model of a building with exposed floors and structure']
+  : ['Villa contemporaine aux volumes blancs, baies vitrées et bassin', 'Salon d’hôtel aux tons neutres, mobilier sur mesure et éclairage intégré', 'Détail de façade : mur-rideau vitré et profilés en aluminium', 'Chaise longue sculpturale et croquis de conception de mobilier', 'Maquette numérique BIM d’un immeuble aux planchers et structures apparents'];
+---
+<Base
+  lang={lang}
+  route="arch"
+  title={t('Architecture et design d’intérieur à Casablanca', 'Architecture and interior design in Casablanca')}
+  description={t(
+    'Conception architecturale, architecture d’intérieur, façades, mobilier sur mesure et BIM, du concept initial au suivi de chantier, à Casablanca.',
+    'Architectural design, interior architecture, facades, bespoke furniture and BIM, from initial concept to site follow-up, in Casablanca.',
+  )}
+  crumbs={crumbs}
+  schema={[{ '@type': 'Service', name: t('Architecture et design d’intérieur', 'Architecture and interior design'), serviceType: 'Architecture', provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: t('Maroc', 'Morocco') }]}
+>
+  <PageHero lang={lang} letter="B" code=".02" kicker={t('Architecte et architecture d’intérieur à Casablanca', 'Architects and interior architecture in Casablanca')} title={b.title} lead={b.lead} image={img('photos/royal-hideaway')} alt={t('Tour de l’hôtel Royal Hideaway, façade rythmée de fenêtres et enseigne en contre-plongée', 'Royal Hideaway hotel tower, rhythmic facade and signage seen from below')} crumbs={crumbs} position="50% 30%">
+    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="demarche">
+    <div class="wrap">
+      <SectionHead id="demarche" code="B.02" title={b.approachTitle} />
+      <div class="stack" data-reveal="up">
+        <div class="stack__row" style="--n:2">
+          {b.approach.map((g) => (
+            <div class="stack__cell"><h3>{g.title}</h3><ul class="ticks">{g.items.map((it) => <li>{it}</li>)}</ul></div>
+          ))}
+        </div>
+        <div class="stack__cell stack__cell--band"><h3>{b.shared.label}</h3><p style="color:var(--c-fg)">{b.shared.text}</p></div>
+        <div class="stack__cell stack__cell--dark"><h3>{b.coordinated.label}</h3><p>{b.coordinated.text}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tight" aria-labelledby="domaines">
+    <div class="wrap">
+      <SectionHead id="domaines" title={b.domainsTitle} />
+      <Domains domains={b.domains} folder="domaines" alts={alts} />
+    </div>
+  </section>
+
+  <section class="sec sec--ink" aria-labelledby="methode">
+    <div class="wrap">
+      <SectionHead id="methode" title={b.methodTitle} />
+      <Steps steps={b.method} />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="principes">
+    <div class="wrap">
+      <SectionHead id="principes" title={b.principlesTitle} text={b.principlesText} />
+      <Items items={b.principles} cols={3} numbered />
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="livrables">
+    <div class="wrap">
+      <SectionHead id="livrables" title={b.deliverablesTitle} />
+      <Deliverables head={b.deliverablesHead} rows={b.deliverables} caption={t('Livrables types par phase de conception', 'Typical deliverables by design stage')} />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="documentation">
+    <div class="wrap">
+      <SectionHead id="documentation" title={b.documentationTitle} text={b.documentationText} />
+      <Items items={b.documentation} cols={3} numbered />
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>

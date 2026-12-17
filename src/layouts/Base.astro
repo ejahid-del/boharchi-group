@@ -1,8 +1,9 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import { site } from '../data/site';
-import { equipe } from '../data/content';
+import { content, route, tr, type Lang, type RouteKey } from '../i18n';
 import { href } from '../lib/url';
+import { routeMedia } from '../i18n/media';
 import fontUrl from '../assets/fonts/sora-100_800-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
@@ -12,6 +13,8 @@ import '../styles/site.css';
 
 interface Crumb { name: string; path: string }
 interface Props {
+  lang: Lang;
+  route: RouteKey;
   title?: string;
   description?: string;
   crumbs?: Crumb[];
@@ -19,99 +22,130 @@ interface Props {
   noindex?: boolean;
   people?: boolean;
 }
-const { title, description = site.description, crumbs = [], schema = [], noindex = false, people = false } = Astro.props;
+const { lang, route: key, title, description, crumbs = [], schema = [], noindex = false, people = false } = Astro.props;
+const t = tr(lang);
+const c = content(lang);
+const media = await routeMedia();
+const desc = description ?? site.description[lang];
 
-const fullTitle = title ? `${title} | ${site.name}` : `${site.role} | ${site.name}`;
+const fullTitle = title ? `${title} | ${site.name}` : `${site.role[lang]} | ${site.name}`;
 const abs = (p: string) => new URL(href(p), Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const home = abs('/');
-const ogImage = abs('/og.jpg');
+const homeFr = abs('/');
+const home = abs(route('home', lang));
+const ogImage = abs(lang === 'en' ? '/og-en.jpg' : '/og.jpg');
+const alternates = key === 'notFound' ? [] : [
+  { hreflang: 'fr', url: abs(route(key, 'fr')) },
+  { hreflang: 'en', url: abs(route(key, 'en')) },
+  { hreflang: 'x-default', url: abs(route(key, 'fr')) },
+];
 
 const organisation: Record<string, unknown> = {
   '@type': ['Organization', 'ProfessionalService'],
-  '@id': `${home}#organisation`,
+  '@id': `${homeFr}#organisation`,
   name: site.name,
   alternateName: ['Boharchi Group', 'BOH Archi.group'],
-  description: site.description,
-  slogan: site.tagline,
+  description: site.description[lang],
+  slogan: c.cover.tagline,
   url: home,
-  logo: { '@type': 'ImageObject', url: abs('/logo-boharchi.png'), width: 600, height: 679 },
+  logo: { '@type': 'ImageObject', url: abs('/logo-boharchi.png'), width: 600, height: 680 },
   image: ogImage,
   address: { '@type': 'PostalAddress', addressLocality: site.locality, addressCountry: site.countryCode },
-  areaServed: [{ '@type': 'Country', name: 'Maroc' }, { '@type': 'Place', name: 'Afrique' }, { '@type': 'Place', name: 'Europe' }],
-  founder: { '@type': 'Person', name: site.founder.name, jobTitle: site.founder.jobTitle },
-  numberOfEmployees: { '@type': 'QuantitativeValue', value: 14 },
-  knowsAbout: [
-    'Architecture', 'Architecture d’intérieur', 'Design de mobilier', 'Ingénierie', 'Génie civil', 'Structures',
-    'Management de projet', 'Assistance à maîtrise d’ouvrage (AMO)', 'OPC', 'BIM', 'Hôtellerie de luxe', 'Management de chantier',
+  areaServed: [
+    { '@type': 'Country', name: t('Maroc', 'Morocco') },
+    { '@type': 'Place', name: t('Afrique', 'Africa') },
+    { '@type': 'Place', name: 'Europe' },
   ],
+  founder: { '@type': 'Person', name: site.founder.name, jobTitle: site.founder.jobTitle[lang] },
+  numberOfEmployees: { '@type': 'QuantitativeValue', value: 14 },
+  knowsAbout: lang === 'en'
+    ? ['Architecture', 'Interior architecture', 'Furniture design', 'Engineering', 'Civil engineering', 'Structural engineering', 'Project management', "Owner's representation (AMO)", 'OPC', 'BIM', 'Luxury hospitality', 'Site management']
+    : ['Architecture', 'Architecture d’intérieur', 'Design de mobilier', 'Ingénierie', 'Génie civil', 'Structures', 'Management de projet', 'Assistance à maîtrise d’ouvrage (AMO)', 'OPC', 'BIM', 'Hôtellerie de luxe', 'Management de chantier'],
 };
 if (people) {
-  organisation.employee = equipe.people.map((p) => ({ '@type': 'Person', name: p.name.replace(/\b([A-ZÀ-Ý]+)\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase()), jobTitle: p.role }));
+  organisation.employee = c.equipe.people.map((p) => ({
+    '@type': 'Person',
+    name: p.name.replace(/\b([A-ZÀ-Ý]{2,})\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase()),
+    jobTitle: p.role,
+  }));
 }
 const graph: Record<string, unknown>[] = [organisation];
-if (!title) graph.push({ '@type': 'WebSite', '@id': `${home}#site`, url: home, name: site.name, inLanguage: 'fr', publisher: { '@id': `${home}#organisation` } });
+if (key === 'home') graph.push({ '@type': 'WebSite', '@id': `${home}#site`, url: home, name: site.name, inLanguage: lang, publisher: { '@id': `${homeFr}#organisation` } });
 if (crumbs.length) {
   graph.push({
     '@type': 'BreadcrumbList',
-    itemListElement: [{ name: 'Accueil', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+    itemListElement: [{ name: t('Accueil', 'Home'), path: route('home', lang) }, ...crumbs].map((cr, i) => ({ '@type': 'ListItem', position: i + 1, name: cr.name, item: abs(cr.path) })),
   });
 }
-graph.push(...schema);
+const orgRef = { '@id': `${homeFr}#organisation` };
+graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } : {}), ...(s.about ? { about: orgRef } : {}), url: canonical })));
 ---
 <!doctype html>
-<html lang="fr" transition:animate="none">
+<html lang={lang} transition:animate="none">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{fullTitle}</title>
-    <meta name="description" content={description} />
+    <meta name="description" content={desc} />
     <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
+    {alternates.map((a) => <link rel="alternate" hreflang={a.hreflang} href={a.url} />)}
     <meta name="theme-color" content="#141414" />
     <meta name="author" content={site.name} />
     <meta name="geo.region" content="MA-06" />
     <meta name="geo.placename" content="Casablanca" />
     <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={href('/favicon-48.png')} sizes="48x48" type="image/png" />
     <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
     <link rel="sitemap" href={href('/sitemap-index.xml')} />
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:locale" content={lang === 'en' ? 'en_GB' : 'fr_FR'} />
+    <meta property="og:locale:alternate" content={lang === 'en' ? 'fr_FR' : 'en_GB'} />
     <meta property="og:site_name" content={site.name} />
     <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
+    <meta property="og:description" content={desc} />
+    {!noindex && <meta property="og:url" content={canonical} />}
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="BOHARCHI GROUP, architecture, ingénierie et management de projet à Casablanca" />
+    <meta property="og:image:alt" content={t('BOHARCHI GROUP, architecture, ingénierie et management de projet à Casablanca', 'BOHARCHI GROUP, architecture, engineering and project management in Casablanca')} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
-    <meta name="twitter:description" content={description} />
+    <meta name="twitter:description" content={desc} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={t('BOHARCHI GROUP, architecture, ingénierie et management de projet à Casablanca', 'BOHARCHI GROUP, architecture, engineering and project management in Casablanca')} />
     <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
     <script is:inline>
-      document.documentElement.classList.add('js');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+      (function () {
+        var d = document.documentElement;
+        d.classList.add('js');
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
+        try {
+          var q = new URLSearchParams(location.search).get('theme');
+          if (q === 'couleur' || q === 'nb') localStorage.setItem('boharchi-theme', q);
+          if (localStorage.getItem('boharchi-theme') === 'couleur') d.dataset.theme = 'couleur';
+        } catch (e) {}
+      })();
     </script>
     <ClientRouter fallback="swap" />
   </head>
   <body>
-    <a class="skip-link" href="#main">Aller au contenu</a>
+    <a class="skip-link" href="#main">{t('Aller au contenu', 'Skip to content')}</a>
     <div id="curtain" transition:persist="curtain" aria-hidden="true">
       <div class="curtain__panel">
-        <div class="curtain__slab curtain__slab--a"></div>
-        <div class="curtain__slab curtain__slab--b"></div>
         <div class="curtain__fill"></div>
+        <div class="curtain__slab curtain__slab--a"><span class="curtain__img"></span></div>
+        <div class="curtain__slab curtain__slab--b"><span class="curtain__img"></span></div>
       </div>
       <div class="curtain__label"><span class="curtain__code"></span><span class="curtain__title"></span></div>
     </div>
-    <Header />
+    <Header lang={lang} route={key} />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    <Footer />
+    <Footer lang={lang} />
+    <script type="application/json" id="route-media" is:inline set:html={JSON.stringify(media)} />
     <script>
       import { start } from '../engine/astro';
       import { setupMotion } from '../motion/setup';

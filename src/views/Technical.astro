@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Items from '../components/Items.astro';
+import Cta from '../components/Cta.astro';
+import { content, route, tr, type Lang } from '../i18n';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { expertiseTechnique: c3, chantier: c4 } = content(lang);
+const crumbs = [{ name: t('Expérience', 'Experience'), path: route('experience', lang) }, { name: c3.title, path: route('tech', lang) }];
+const drawingAlts = lang === 'en'
+  ? ['Exploded axonometric of a building showing the coordination of structure, services and facades', 'Exploded view of a complex-geometry roof: layers, structure and panels', 'Facade engineering plans and sections with dimensions and fixing details', 'Interior fit-out details: dimensioned furniture elevations and sections']
+  : ['Axonométrie éclatée d’un bâtiment montrant la coordination des structures, réseaux et façades', 'Éclaté d’une toiture à géométrie complexe : couches, structure et panneaux', 'Plans et coupes d’ingénierie de façade avec cotes et détails de fixation', 'Détails d’aménagement intérieur : élévations et sections de mobilier cotées'];
+---
+<Base
+  lang={lang}
+  route="tech"
+  title={t('Expertise technique et management de chantier', 'Technical expertise and site management')}
+  description={t(
+    'Façades, détails d’exécution, BIM et conception paramétrique, structures ; supervision de chantier, contrôle qualité et suivi HSE.',
+    'Facades, construction details, BIM and parametric design, structures; site supervision, quality control and HSE monitoring.',
+  )}
+  crumbs={crumbs}
+>
+  <PageHero lang={lang} letter="C" code=".03" kicker={t('Façades, BIM, structures et suivi de chantier', 'Facades, BIM, structures and site supervision')} title={c3.title} lead={c3.lead} image={img('photos/revue-des-plans')} alt={t('Ingénieurs et conducteurs de travaux en casques penchés sur des plans d’exécution', 'Engineers and site managers in helmets reviewing construction drawings')} crumbs={crumbs} position="50% 40%">
+    {c3.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="portfolio">
+    <div class="wrap">
+      <SectionHead id="portfolio" code="C.03" title={c3.portfolioTitle} text={c3.portfolioText} />
+      <Items items={c3.portfolio} cols={3} upper />
+    </div>
+  </section>
+
+  <section class="sec sec--paper sec--tight" aria-labelledby="dessins">
+    <div class="wrap">
+      <h2 class="sr-only" id="dessins">{t('Dessins techniques', 'Technical drawings')}</h2>
+      <div class="drawings">
+        {c3.drawings.map((d, i) => (
+          <figure class="drawing" data-reveal="cut" data-delay={i * 0.08}>
+            <div class="drawing__img"><Image src={img(`dessins/${d.image}`)} alt={drawingAlts[i]} widths={[480, 800, 1200, 1600]} sizes="(max-width: 760px) 100vw, 58vw" /></div>
+            <figcaption>{d.title}</figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="chantier">
+    <div class="wrap">
+      <SectionHead id="chantier" code={c4.code} title={c4.title} lead={c4.lead} />
+      <div class="grid" style="row-gap: 2.5rem; align-items: start">
+        <div class="prose" style="grid-column: 1 / span 5" data-reveal="up">
+          <p>{c4.body}</p>
+          <h3 class="kicker" style="margin: 2.2rem 0 0.8rem">{c4.siteTitle}</h3>
+          <p class="muted">{c4.siteText}</p>
+        </div>
+        <div style="grid-column: 7 / -1; overflow: hidden" class="tint" data-reveal="cut">
+          <Image src={img('photos/chantier-ouvrier')} alt={t('Intervenant sur un chantier en cours, structure brute et lumière naturelle', 'Worker on an active site, bare structure and daylight')} widths={[480, 800, 1200]} sizes="(max-width: 860px) 100vw, 45vw" style="width:100%;height:auto;filter:grayscale(1)" />
+        </div>
+      </div>
+      <div style="margin-top: clamp(3rem, 2rem + 3vw, 5rem)">
+        <Items items={c4.site} cols={3} upper />
+      </div>
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>

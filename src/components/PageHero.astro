@@ -4,10 +4,13 @@
 import { Image } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { href } from '../lib/url';
+import { route, tr, type Lang } from '../i18n';
 
 interface Crumb { name: string; path: string }
 interface Props {
+  lang: Lang;
   letter: string;
+  kicker?: string;
   code?: string;
   title: string;
   lead?: string[];
@@ -16,14 +19,15 @@ interface Props {
   crumbs?: Crumb[];
   position?: string;
 }
-const { letter, code = '', title, lead = [], image, alt = '', crumbs = [], position = '50% 50%' } = Astro.props;
+const { lang, letter, kicker, code = '', title, lead = [], image, alt = '', crumbs = [], position = '50% 50%' } = Astro.props;
+const t = tr(lang);
 ---
 <section class="phero" aria-labelledby="page-title">
   <div class="phero__band">
     <div class="wrap phero__band-in">
-      <nav class="phero__crumbs" aria-label="Fil d’Ariane">
+      <nav class="phero__crumbs" aria-label={t('Fil d’Ariane', 'Breadcrumb')}>
         <ol style="display:contents">
-          <li><a class="draw" href={href('/')}>Accueil</a></li>
+          <li><a class="draw" href={href(route('home', lang))}>{t('Accueil', 'Home')}</a></li>
           {crumbs.map((c, i) => (
             <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a class="draw" href={href(c.path)}>{c.name}</a>}</li>
           ))}
@@ -32,9 +36,10 @@ const { letter, code = '', title, lead = [], image, alt = '', crumbs = [], posit
       <p class="phero__mark" aria-hidden="true" data-reveal="fade" data-intro>
         <span class="phero__letter">{letter}</span>{code && <span class="phero__code">{code}</span>}
       </p>
-      <h1 class="phero__title" id="page-title" data-split="lines" data-intro data-delay="0.15">
-        <span class="sr-only">{letter}{code} · </span>{title}
-      </h1>
+      <div class="phero__head">
+        {kicker && <p class="phero__kicker" data-reveal="fade" data-intro data-delay="0.1">{kicker}</p>}
+        <h1 class="phero__title" id="page-title" data-split="lines" data-intro data-delay="0.15">{title}</h1>
+      </div>
     </div>
   </div>
   {(lead.length > 0 || Astro.slots.has('default')) && (
@@ -44,15 +49,16 @@ const { letter, code = '', title, lead = [], image, alt = '', crumbs = [], posit
         <div class="phero__intro prose"><slot /></div>
         {lead.length > 0 && (
           <p class="lead phero__lead" data-split="lines" data-intro data-delay="0.35">
-            {lead.map((l) => <span>{l}</span>)}
+            {lead.map((l) => <span>{l}{' '}</span>)}
           </p>
         )}
       </div>
     </div>
   )}
   {image && (
-    <div class="phero__media" data-reveal="cut" data-delay="0.2">
-      <Image src={image} alt={alt} widths={[640, 960, 1280, 1600, 2000]} sizes="100vw" loading="eager" fetchpriority="high" style={`object-position:${position}`} data-parallax="0.08" data-critical />
+    <div class="phero__media">
+      <span class="phero__veil" aria-hidden="true"></span>
+      <Image src={image} alt={alt} widths={[640, 960, 1280, 1600, 2000]} sizes="100vw" quality={70} loading="eager" fetchpriority="high" style={`object-position:${position}`} data-parallax="0.08" data-critical />
     </div>
   )}
 </section>

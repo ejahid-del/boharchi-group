@@ -1,0 +1,135 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Items from '../components/Items.astro';
+import Figures from '../components/Figures.astro';
+import Cta from '../components/Cta.astro';
+import { content, refs, route, tr, type Lang } from '../i18n';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { references: c1, projets: c2, figures } = content(lang);
+const { current, register, registerNote } = refs(lang);
+const { register: registerFr } = refs('fr');
+const crumbs = [{ name: t('Expérience', 'Experience'), path: route('experience', lang) }, { name: t('Références', 'References'), path: route('refs', lang) }];
+
+// Catégorie calculée sur le secteur français (stable quelle que soit la langue affichée).
+const cat = (n: number) => {
+  const sector = registerFr.find((r) => r.n === n)?.sector ?? '';
+  return /Hôtellerie|Restauration/.test(sector) ? 'hotel'
+    : /Résidentiel/.test(sector) ? 'residentiel'
+    : /Santé/.test(sector) ? 'sante'
+    : /Sport/.test(sector) ? 'sport'
+    : /Infrastructure|Aménagement urbain|Télécommunications/.test(sector) ? 'infra'
+    : 'autres';
+};
+const filters = [
+  { id: 'all', label: t('Tous', 'All') },
+  { id: 'hotel', label: t('Hôtellerie & restauration', 'Hospitality & restaurants') },
+  { id: 'residentiel', label: t('Résidentiel', 'Residential') },
+  { id: 'sante', label: t('Santé', 'Healthcare') },
+  { id: 'sport', label: 'Sport' },
+  { id: 'infra', label: t('Infrastructures & urbanisme', 'Infrastructure & urban') },
+  { id: 'autres', label: t('Autres secteurs', 'Other sectors') },
+];
+const c1Figures = [
+  { value: 14, pad: 2, label: t('Équipe · Membres de l’équipe', 'Team · Team members') },
+  { value: 6, pad: 2, label: t('Compétences · Domaines d’expertise', 'Skills · Areas of expertise') },
+  { value: 12, pad: 2, suffix: '+', label: t('Réseau · Partenaires stratégiques', 'Network · Strategic partners') },
+];
+const heads = lang === 'en'
+  ? ['No.', 'Period', 'Project', 'Location', 'Sector', 'Scope of work']
+  : ['N°', 'Période', 'Projet', 'Lieu', 'Secteur', 'Périmètre d’intervention'];
+const countLabel = (n: number, total: number) => lang === 'en'
+  ? `${n} reference${n > 1 ? 's' : ''} shown out of ${total}`
+  : `${n} référence${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${total}`;
+---
+<Base
+  lang={lang}
+  route="refs"
+  title={t('Références et projets en hôtellerie de luxe', 'References in luxury hospitality')}
+  description={t(
+    'Plus de 40 références : Ritz-Carlton Marrakech, Four Seasons Malabata, Royal Hideaway, Barceló, santé, sport et infrastructures, au Maroc et ailleurs.',
+    'Over 40 references: Ritz-Carlton Marrakech, Four Seasons Malabata, Royal Hideaway, Barceló, healthcare, sport and infrastructure, in Morocco and abroad.',
+  )}
+  crumbs={crumbs}
+  schema={[{ '@type': 'ItemList', name: t('Références de projets BOHARCHI GROUP', 'BOHARCHI GROUP project references'), numberOfItems: register.length, itemListElement: register.map((r) => ({ '@type': 'ListItem', position: r.n, name: `${r.project} (${r.place})` })) }]}
+>
+  <PageHero lang={lang} letter="C" code=".01" kicker={t('Hôtellerie de luxe, santé, sport et infrastructures au Maroc et à l’international', 'Luxury hospitality, healthcare, sport and infrastructure in Morocco and abroad')} title={c1.title} lead={c1.lead} image={img('photos/interieur-restaurant')} alt={t('Restaurant d’hôtel aux murs sombres, luminaires suspendus et banquettes, en noir et blanc', 'Hotel restaurant with dark walls, pendant lights and banquettes, in black and white')} crumbs={crumbs} position="50% 55%">
+    {c1.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="secteurs">
+    <div class="wrap">
+      <SectionHead id="secteurs" code="C.01" title={c1.sectorsTitle} />
+      <Items items={c1.sectors} cols={3} upper />
+      <div style="margin-top: clamp(3rem, 2rem + 3vw, 5rem)">
+        <h3 class="kicker" style="margin-bottom: 1rem" data-reveal="up">{t('Chiffres clés', 'Key figures')}</h3>
+        <Figures items={c1Figures} cols={3} />
+      </div>
+      <p class="statement" style="margin-top: clamp(3rem, 2rem + 3vw, 5rem); max-width: 30ch" data-split="lines">{c1.quote}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="projets">
+    <div class="wrap">
+      <SectionHead id="projets" code={c2.code} title={c2.title} lead={c2.lead} text={c2.body} />
+      <h3 class="h-m" style="margin-bottom: 0.6rem" data-reveal="up">{c2.currentTitle}</h3>
+      <p class="muted" style="max-width: 70ch; margin-bottom: 2rem" data-reveal="up">{c2.currentText}</p>
+      <div class="current" role="list">
+        {current.map((p) => (
+          <article class="current__row" role="listitem" data-reveal="up">
+            <h4 class="current__name">{p.project}</h4>
+            <p class="current__place">{p.place}</p>
+            <p class="current__year">{p.year}</p>
+            <p class="current__mission">{p.mission}<span>{p.detail}</span></p>
+          </article>
+        ))}
+      </div>
+      <div style="margin-top: 2.5rem">
+        <Figures items={c2.currentFigures.map((f) => ({ value: f.value, label: f.label }))} cols={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="registre" data-register data-count-fr={lang === 'fr' ? '1' : undefined}>
+    <div class="wrap">
+      <SectionHead id="registre" title={c2.registerTitle} />
+      <div class="filters" role="group" aria-label={t('Filtrer les références par secteur', 'Filter references by sector')}>
+        {filters.map((f, i) => <button type="button" class="chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+      </div>
+      <p class="register-count" aria-live="polite" data-count-label data-lang={lang}>{countLabel(register.length, register.length)}</p>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <caption class="sr-only">{t('Registre des références de projets de BOHARCHI GROUP', 'BOHARCHI GROUP project register')}</caption>
+          <thead><tr>{heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
+          <tbody>
+            {register.map((r) => (
+              <tr data-cat={cat(r.n)}>
+                <td class="num" data-label={heads[0]}>{String(r.n).padStart(2, '0')}</td>
+                <td data-label={heads[1]} class="num">{r.period}</td>
+                <th scope="row" data-label={heads[2]} style="font-size:0.98rem;letter-spacing:0;text-transform:none;font-weight:600;border-bottom:1px solid var(--c-line);padding:1rem 1rem 1rem 0;vertical-align:top">{r.project}</th>
+                <td data-label={heads[3]}>{r.place}</td>
+                <td data-label={heads[4]}>{r.sector}</td>
+                <td data-label={heads[5]}>{r.scope}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top: 1.2rem; font-size: var(--t-s)">{registerNote}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--ink" aria-labelledby="chiffres">
+    <div class="wrap">
+      <SectionHead id="chiffres" title={t('Chiffres clés', 'Key figures')} text={c2.figuresText} />
+      <Figures items={[0, 2, 4, 1, 3, 5].map((i) => figures[i])} cols={3} />
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>

@@ -1,0 +1,25 @@
+---
+import Base from '../layouts/Base.astro';
+import { content, route, tr, type Lang } from '../i18n';
+import { href } from '../lib/url';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tr(lang);
+const { cover } = content(lang);
+---
+<Base lang={lang} route="notFound" title={t('Page introuvable', 'Page not found')} description={t('Cette page n’existe pas ou a été déplacée.', 'This page does not exist or has moved.')} noindex>
+  <section class="e404" aria-labelledby="t404">
+    <div class="band band--right" aria-hidden="true"></div>
+    <div class="wrap grid" style="row-gap: 2rem; align-items: end">
+      <p class="e404__code" style="grid-column: 1 / span 6" aria-hidden="true">404</p>
+      <div style="grid-column: 7 / -1; display: grid; gap: 1.6rem">
+        <h1 class="h-l" id="t404" data-split="lines" data-intro>{t('Cette page n’existe pas', 'This page does not exist')}</h1>
+        <p class="lead lead--left" data-split="lines" data-intro data-delay="0.15"><span>{cover.tagline}.</span><span>{t('Le chemin, lui, reste simple.', 'The way back is simple.')}</span></p>
+        <p data-reveal="up" data-intro data-delay="0.3" style="display:flex;gap:1.5rem;flex-wrap:wrap;align-items:center">
+          <a class="btn" href={href(route('home', lang))}>{t('Retour à l’accueil', 'Back to home')} <span class="btn__arrow" aria-hidden="true">→</span></a>
+          <a class="link" href={href(route('home', lang === 'fr' ? 'en' : 'fr'))} data-astro-reload>{t('English version', 'Version française')}</a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>

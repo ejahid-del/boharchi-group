@@ -1,0 +1,70 @@
+---
+// Page de rubrique (B · Expertise, C · Expérience) : l'ouverture de chapitre de la plaquette,
+// puis la liste de ses sous-parties, avec l'aperçu photo au survol.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Cta from '../components/Cta.astro';
+import { chapters, content, route, tr, type Lang } from '../i18n';
+import { href } from '../lib/url';
+import { img } from '../lib/images';
+
+interface Props { lang: Lang; chapter: 'B' | 'C' }
+const { lang, chapter } = Astro.props;
+const t = tr(lang);
+const c = content(lang);
+const ch = chapters(lang).find((x) => x.letter === chapter)!;
+const isB = chapter === 'B';
+const key = isB ? 'expertise' : 'experience';
+const leads = isB
+  ? [c.managementDeProjet.lead, c.architectureDesign.lead, c.ingenierie.lead, c.methodologie.lead, c.gouvernance.lead]
+  : [c.references.lead, c.projets.lead, c.expertiseTechnique.lead, c.chantier.lead, c.pourquoi.lead];
+const crumbs = [{ name: ch.title, path: route(key, lang) }];
+---
+<Base
+  lang={lang}
+  route={key}
+  title={isB
+    ? t('Expertise : management de projet, architecture et ingénierie', 'Expertise: project management, architecture, engineering')
+    : t('Expérience : références et projets au Maroc', 'Experience: references and projects in Morocco')}
+  description={isB
+    ? t('Management de projet et AMO, architecture et design, ingénierie, méthodologie de projet, gouvernance et reporting : nos expertises.', 'Project management and owner’s representation, architecture and design, engineering, project methodology, governance and reporting.')
+    : t('Références, projets sélectionnés, expertise technique, suivi de chantier et ce qui distingue BOHARCHI GROUP.', 'References, selected projects, technical expertise, site supervision and what sets BOHARCHI GROUP apart.')}
+  crumbs={crumbs}
+>
+  <PageHero
+    lang={lang}
+    letter={chapter}
+    kicker={isB
+      ? t('Management de projet, architecture et ingénierie au Maroc', 'Project management, architecture and engineering in Morocco')
+      : t('Plus de 40 références au Maroc, en Europe et en Afrique', 'Over 40 references in Morocco, Europe and Africa')}
+    title={ch.title}
+    lead={isB ? c.cover.disciplines.map((d) => d.title) : c.references.lead}
+    image={img(isB ? 'photos/tour-chantier' : 'photos/interieur-restaurant')}
+    alt={isB
+      ? t('Tour en construction, façade vitrée et échafaudages vus du chantier', 'Tower under construction, glazed facade and scaffolding seen from the site')
+      : t('Restaurant d’hôtel aux luminaires suspendus, en noir et blanc', 'Hotel restaurant with pendant lights, in black and white')}
+    crumbs={crumbs}
+    position="50% 45%"
+  >
+    <p data-reveal="up" data-intro data-delay="0.3">{isB ? c.quiSommesNous.body[2] : c.references.body[0]}</p>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="rubriques">
+    <div class="wrap">
+      <h2 class="sr-only" id="rubriques">{ch.title}</h2>
+      <ol class="hub">
+        {ch.items.map((it, i) => (
+          <li data-reveal="up" data-delay={i * 0.06}>
+            <a class="index__link hub__link" href={href(it.href)}>
+              <span class="index__code">{chapter}.{it.code}</span>
+              <span class="hub__body"><span class="hub__title">{it.label}</span><span class="hub__lead">{leads[i].join(' · ')}</span></span>
+              <span class="index__arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <Cta lang={lang} />
+</Base>
