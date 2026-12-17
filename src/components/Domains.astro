@@ -1,0 +1,22 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+interface D { title: string; text: string; items: string[]; image: string }
+interface Props { domains: D[]; folder: 'domaines' | 'ingenierie'; alts: string[] }
+const { domains, folder, alts } = Astro.props;
+---
+<div class="domains">
+  {domains.map((d, i) => (
+    <article class="domain" aria-labelledby={`dom-${folder}-${i}`}>
+      <div class="domain__media" data-reveal="cut">
+        <Image src={img(`${folder}/${d.image}`)} alt={alts[i] ?? ''} widths={[480, 720, 960, 1200]} sizes="(max-width: 860px) 100vw, 42vw" />
+      </div>
+      <div class="domain__body" data-reveal="up" data-delay="0.1">
+        <p class="domain__n">{String(i + 1).padStart(2, '0')} / {String(domains.length).padStart(2, '0')}</p>
+        <h3 class="domain__title" id={`dom-${folder}-${i}`}>{d.title}</h3>
+        <p class="domain__text">{d.text}</p>
+        <ul class="ticks domain__list">{d.items.map((t) => <li>{t}</li>)}</ul>
+      </div>
+    </article>
+  ))}
+</div>

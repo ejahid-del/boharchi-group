@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import SectionHead from '../components/SectionHead.astro';
+import Items from '../components/Items.astro';
+import Logos from '../components/Logos.astro';
+import Cta from '../components/Cta.astro';
+import { pourquoi as c5 } from '../data/content';
+import { img } from '../lib/images';
+
+const crumbs = [{ name: c5.title, path: '/pourquoi-boharchi/' }];
+---
+<Base
+  title="Pourquoi BOHARCHI GROUP"
+  description="Vision stratégique, intelligence architecturale et expertise technique : un conseil indépendant qui protège l’investissement du client."
+  crumbs={crumbs}
+>
+  <PageHero letter="C" code=".05" title={c5.title} lead={c5.lead} image={img('photos/chantier-casque')} alt="Sur le chantier, un casque de sécurité marqué du logo BOHARCHI GROUP" crumbs={crumbs} position="50% 30%">
+    <p data-reveal="up" data-intro data-delay="0.3">{c5.body}</p>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="distingue">
+    <div class="wrap">
+      <SectionHead id="distingue" code="C.05" title={c5.distinctTitle} />
+      <Items items={c5.distinct} cols={3} upper numbered />
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="valeur">
+    <div class="wrap">
+      <SectionHead id="valeur" title={c5.valueTitle} />
+      <ol class="values">
+        {c5.value.map((v) => (
+          <li class="value" data-reveal="up">
+            <span class="value__n" aria-hidden="true">{v.n}</span>
+            <h3 class="value__title">{v.title}</h3>
+            <p class="value__text">{v.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="sec sec--tight" aria-labelledby="reseau">
+    <div class="wrap">
+      <SectionHead id="reseau" title="Notre réseau" text={c5.network} />
+    </div>
+    <Logos />
+  </section>
+
+  <Cta />
+</Base>

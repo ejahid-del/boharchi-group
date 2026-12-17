@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import { cover } from '../data/content';
+import { href } from '../lib/url';
+---
+<Base title="Page introuvable" description="Cette page n’existe pas ou a été déplacée." noindex>
+  <section class="e404" aria-labelledby="t404">
+    <div class="band band--right" aria-hidden="true"></div>
+    <div class="wrap grid" style="row-gap: 2rem; align-items: end">
+      <p class="e404__code" style="grid-column: 1 / span 6" aria-hidden="true">404</p>
+      <div style="grid-column: 7 / -1; display: grid; gap: 1.6rem">
+        <h1 class="h-l" id="t404" data-split="lines" data-intro>Cette page n’existe pas</h1>
+        <p class="lead lead--left" data-split="lines" data-intro data-delay="0.15"><span>{cover.tagline}.</span><span>Le chemin, lui, reste simple.</span></p>
+        <p data-reveal="up" data-intro data-delay="0.3"><a class="btn" href={href('/')}>Retour à l’accueil <span class="btn__arrow" aria-hidden="true">→</span></a></p>
+      </div>
+    </div>
+  </section>
+</Base>

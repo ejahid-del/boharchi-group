@@ -1,0 +1,91 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Items from '../../components/Items.astro';
+import Steps from '../../components/Steps.astro';
+import Domains from '../../components/Domains.astro';
+import Deliverables from '../../components/Deliverables.astro';
+import Cta from '../../components/Cta.astro';
+import { ingenierie as b } from '../../data/content';
+import { img } from '../../lib/images';
+
+const crumbs = [{ name: 'Expertise', path: '/expertise/management-de-projet/' }, { name: b.title, path: '/expertise/ingenierie/' }];
+const alts = [
+  'Charpente et poutres d’une structure en construction, vue en contre-plongée',
+  'Salle technique : réseaux de tuyauteries, pompes et réservoirs',
+  'Vue aérienne d’un échangeur et d’un pont au-dessus d’une rivière',
+  'Champ de panneaux solaires et éoliennes à l’horizon',
+  'Croquis technique annoté de réseaux et de gaines',
+];
+---
+<Base
+  title="Ingénierie, génie civil et études techniques"
+  description="Structures et génie civil, fluides, infrastructures, énergies renouvelables et conseil technique : une ingénierie coordonnée au Maroc et en Afrique."
+  crumbs={crumbs}
+  schema={[{ '@type': 'Service', name: 'Ingénierie et génie civil', serviceType: 'Ingénierie', provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: ['Maroc', 'Afrique'] }]}
+>
+  <PageHero letter="B" code=".03" title={b.title} lead={b.lead} image={img('photos/reseaux-techniques')} alt="Réseaux techniques de grande section et intervenants sur un chantier d’infrastructure" crumbs={crumbs} position="50% 45%">
+    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="integree">
+    <div class="wrap">
+      <SectionHead id="integree" code="B.03" title={b.integratedTitle} />
+      <div class="stack" data-reveal="up">
+        <div class="stack__row" style="--n:3">
+          {b.integrated.map((g) => (
+            <div class="stack__cell"><h3>{g.title}</h3><ul class="ticks">{g.items.map((t) => <li>{t}</li>)}</ul></div>
+          ))}
+        </div>
+        <div class="stack__cell stack__cell--band"><h3>{b.coordination.label}</h3><p style="color:var(--c-fg)">{b.coordination.text}</p></div>
+        <div class="stack__cell stack__cell--dark"><h3>{b.solutions.label}</h3><p>{b.solutions.text}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--tight" aria-labelledby="domaines">
+    <div class="wrap">
+      <SectionHead id="domaines" title={b.domainsTitle} />
+      <Domains domains={b.domains} folder="ingenierie" alts={alts} />
+    </div>
+  </section>
+
+  <section class="sec sec--ink" aria-labelledby="methode">
+    <div class="wrap">
+      <SectionHead id="methode" title={b.methodTitle} text={b.methodText} />
+      <p class="lead lead--left" style="margin-bottom: 3rem" data-split="lines">{b.methodLead}</p>
+      <Steps steps={b.method} />
+      <p class="muted" style="margin-top: 2.5rem; color: var(--c-muted-dark)" data-reveal="up">{b.methodClosing}</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="principes">
+    <div class="wrap">
+      <SectionHead id="principes" title={b.principlesTitle} text={b.principlesText} />
+      <Items items={b.principles} cols={3} numbered />
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="livrables">
+    <div class="wrap">
+      <SectionHead id="livrables" title={b.deliverablesTitle} />
+      <Deliverables head={b.deliverablesHead} rows={b.deliverables} caption="Livrables types d’ingénierie par phase du projet" />
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="afrique">
+    <div class="wrap">
+      <SectionHead id="afrique" title={b.africa.title} lead={[b.africa.lead]} />
+      <div class="grid" style="row-gap:2.5rem">
+        <div class="prose" style="grid-column: 1 / span 5" data-reveal="up">{b.africa.body.map((p) => <p>{p}</p>)}</div>
+        <div style="grid-column: 7 / -1; overflow:hidden" data-reveal="cut">
+          <Image src={img('photos/afrique-panorama')} alt="Panorama d’un site d’infrastructures hydrauliques et énergétiques, avec bassins et éoliennes" widths={[640, 1024, 1440]} sizes="(max-width: 860px) 100vw, 50vw" style="width:100%;height:auto;filter:grayscale(1)" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Cta />
+</Base>

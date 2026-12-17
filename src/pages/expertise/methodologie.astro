@@ -1,0 +1,76 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Items from '../../components/Items.astro';
+import Steps from '../../components/Steps.astro';
+import Cta from '../../components/Cta.astro';
+import { methodologie as b } from '../../data/content';
+import { img } from '../../lib/images';
+
+const crumbs = [{ name: 'Expertise', path: '/expertise/management-de-projet/' }, { name: b.title, path: '/expertise/methodologie/' }];
+---
+<Base
+  title="Méthodologie de projet et cycle de vie"
+  description="Six phases et une validation client à chaque jalon : faisabilité, définition, conception, consultation, travaux, réception et mise en exploitation."
+  crumbs={crumbs}
+>
+  <PageHero letter="B" code=".04" title={b.title} lead={b.lead} image={img('photos/chantier-ouvrier')} alt="Intervenant sur un chantier en cours, structure brute et lumière naturelle" crumbs={crumbs} position="50% 40%">
+    <p data-reveal="up" data-intro data-delay="0.3">{b.intro}</p>
+  </PageHero>
+
+  <section class="sec" aria-labelledby="methode">
+    <div class="wrap">
+      <SectionHead id="methode" code="B.04" title={b.methodTitle} text={b.methodText} />
+      <Steps steps={b.stages} />
+      <div style="margin-top: clamp(3rem, 2rem + 3vw, 5rem)">
+        <h3 class="kicker" style="margin-bottom:1rem" data-reveal="up">{b.continuousLabel}</h3>
+        <Items items={b.continuous} cols={3} level={4} />
+      </div>
+      <p class="lead closing" data-split="lines">{b.methodClosing}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="cycle">
+    <div class="wrap">
+      <SectionHead id="cycle" title={b.lifecycleTitle} text={b.lifecycleText} />
+      <Steps steps={b.lifecycle} checkLabel="Validation client" />
+      <div class="stack__cell stack__cell--dark" style="margin-top: 3rem" data-reveal="up">
+        <h3>{b.lifecycleCenter.text}</h3><p>{b.lifecycleFeedback}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="decision">
+    <div class="wrap">
+      <SectionHead id="decision" title={b.decisionTitle} text={b.decisionText} />
+      <Steps steps={b.decision} />
+      <div class="stack__row" style="--n:3; margin-top: 3rem" data-reveal="up">
+        <div class="stack__cell stack__cell--dark"><h3>{b.decisionValidation.label}</h3><p>{b.decisionValidation.text}</p></div>
+        <div class="stack__cell"><h3>{b.decisionCriteria.label}</h3><ul class="ticks">{b.decisionCriteria.items.map((t) => <li>{t}</li>)}</ul></div>
+        <div class="stack__cell stack__cell--band"><h3>{b.decisionDeliverable.label}</h3><p style="color:var(--c-fg)">{b.decisionDeliverable.text}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec sec--ink" aria-labelledby="continu">
+    <div class="wrap">
+      <SectionHead id="continu" title={b.continuousMgmtTitle} text={b.continuousMgmtText} />
+      <div class="stack__cell" style="margin-bottom: 2.5rem; background: transparent; border-color: rgb(255 255 255 / 0.3)" data-reveal="up">
+        <h3>{b.continuousMgmtCenter.title}</h3><p style="color: var(--c-muted-dark)">{b.continuousMgmtCenter.text}</p>
+      </div>
+      <Items items={b.activities} cols={3} upper />
+      <p style="margin-top: 2.5rem; max-width: 70ch; color: var(--c-muted-dark)" data-reveal="up">{b.activitiesClosing}</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="valeur">
+    <div class="wrap">
+      <SectionHead id="valeur" title={b.valueTitle} lead={[b.benefitsLead]} text={b.valueText} />
+      <h3 class="kicker" style="margin-bottom:1rem" data-reveal="up">{b.benefitsLabel}</h3>
+      <Items items={b.benefits} cols={3} level={4} />
+    </div>
+  </section>
+
+  <Cta />
+</Base>

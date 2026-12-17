@@ -1,0 +1,15 @@
+---
+interface F { value: number | string; suffix?: string; pad?: number; label: string }
+interface Props { items: F[]; cols?: number }
+const { items, cols = 3 } = Astro.props;
+const show = (f: F) => (typeof f.value === 'number' ? `${String(f.value).padStart(f.pad ?? 0, '0')}${f.suffix ?? ''}` : f.value);
+---
+<dl class="figures" style={`--cols:${cols}`}>
+  {items.map((f) => (
+    <div class="figure" data-reveal="up">
+      <dt class="sr-only">{f.label}</dt>
+      <dd class="figure__v" style="margin:0" data-count={typeof f.value === 'number' ? f.value : undefined} data-pad={f.pad ?? 0} data-suffix={f.suffix ?? ''}>{show(f)}</dd>
+      <dd class="figure__l" style="margin-inline:0" aria-hidden="true">{f.label}</dd>
+    </div>
+  ))}
+</dl>

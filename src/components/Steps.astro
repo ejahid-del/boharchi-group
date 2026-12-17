@@ -1,0 +1,17 @@
+---
+interface St { n: string; title: string; text?: string; check?: string; items?: string[] }
+interface Props { steps: St[]; checkLabel?: string; level?: 3 | 4 }
+const { steps, checkLabel = 'Validation client', level = 3 } = Astro.props;
+const Tag = level === 3 ? 'h3' : 'h4';
+---
+<ol class="steps" style={`--n:${steps.length}`}>
+  {steps.map((s, i) => (
+    <li class="step" data-reveal="up" data-delay={i * 0.07}>
+      <span class="step__n" aria-hidden="true">{s.n}</span>
+      <Tag class="step__title"><span class="sr-only">{s.n} · </span>{s.title}</Tag>
+      {s.text && <p class="step__text">{s.text}</p>}
+      {s.items && <ul class="ticks step__items">{s.items.map((t) => <li>{t}</li>)}</ul>}
+      {s.check && <p class="step__check"><b>{checkLabel}</b>{s.check}</p>}
+    </li>
+  ))}
+</ol>

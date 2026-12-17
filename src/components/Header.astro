@@ -1,0 +1,54 @@
+---
+import symbol from '../assets/logo/symbol.svg?raw';
+import { chapters, primaryNav, site } from '../data/site';
+import { cover } from '../data/content';
+import { href, stripBase } from '../lib/url';
+
+const here = stripBase(Astro.url.pathname);
+const isCurrent = (match: string) => (match === '/' ? here === '/' : here.startsWith(match));
+---
+<header class="hdr" data-hdr>
+  <div class="wrap hdr__in">
+    <a class="brand" href={href('/')} aria-label="BOHARCHI GROUP, retour à l’accueil">
+      <span class="brand__mark" set:html={symbol} />
+      <span class="brand__name">BOHARCHI GROUP<small>{cover.place}</small></span>
+    </a>
+    <nav class="nav" aria-label="Navigation principale">
+      {primaryNav.map((item) => (
+        <a class="draw" href={href(item.href)} aria-current={isCurrent(item.match) ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="sommaire" data-menu-open>
+      <span>Sommaire</span><span class="menu-btn__icon" aria-hidden="true"></span>
+    </button>
+  </div>
+</header>
+
+<div class="som" id="sommaire" role="dialog" aria-modal="true" aria-label="Sommaire du site" hidden data-menu data-lenis-prevent>
+  <div class="wrap som__top">
+    <a class="brand" href={href('/')} aria-label="BOHARCHI GROUP, retour à l’accueil">
+      <span class="brand__mark" set:html={symbol} />
+      <span class="brand__name">BOHARCHI GROUP</span>
+    </a>
+    <button class="som__close" type="button" data-menu-close><span>Fermer</span><span class="som__x" aria-hidden="true"></span></button>
+  </div>
+  <div class="wrap som__body">
+    <p class="som__title" data-menu-line>Sommaire</p>
+    <div class="som__cols">
+      {chapters.map((ch) => (
+        <section class="som__col" aria-labelledby={`som-${ch.letter}`} data-menu-line>
+          <h2 class="som__letter" id={`som-${ch.letter}`}><b aria-hidden="true">{ch.letter}</b><span>{ch.title}</span></h2>
+          <ul class="som__list">
+            {ch.items.map((it) => (
+              <li><a href={href(it.href)}><span>{it.code}</span><span class="roll"><span>{it.label}</span><span aria-hidden="true">{it.label}</span></span></a></li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+    <div class="som__foot" data-menu-line>
+      <span>{site.name} · {cover.place}</span>
+      <a class="link" href={href('/contact/')}>C.06 · Contact</a>
+    </div>
+  </div>
+</div>

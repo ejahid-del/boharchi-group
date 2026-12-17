@@ -1,0 +1,121 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { site } from '../data/site';
+import { equipe } from '../data/content';
+import { href } from '../lib/url';
+import fontUrl from '../assets/fonts/sora-100_800-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import '../styles/tokens.css';
+import '../styles/engine.css';
+import '../styles/site.css';
+
+interface Crumb { name: string; path: string }
+interface Props {
+  title?: string;
+  description?: string;
+  crumbs?: Crumb[];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+  people?: boolean;
+}
+const { title, description = site.description, crumbs = [], schema = [], noindex = false, people = false } = Astro.props;
+
+const fullTitle = title ? `${title} | ${site.name}` : `${site.role} | ${site.name}`;
+const abs = (p: string) => new URL(href(p), Astro.site).href;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const home = abs('/');
+const ogImage = abs('/og.jpg');
+
+const organisation: Record<string, unknown> = {
+  '@type': ['Organization', 'ProfessionalService'],
+  '@id': `${home}#organisation`,
+  name: site.name,
+  alternateName: ['Boharchi Group', 'BOH Archi.group'],
+  description: site.description,
+  slogan: site.tagline,
+  url: home,
+  logo: { '@type': 'ImageObject', url: abs('/logo-boharchi.png'), width: 600, height: 679 },
+  image: ogImage,
+  address: { '@type': 'PostalAddress', addressLocality: site.locality, addressCountry: site.countryCode },
+  areaServed: [{ '@type': 'Country', name: 'Maroc' }, { '@type': 'Place', name: 'Afrique' }, { '@type': 'Place', name: 'Europe' }],
+  founder: { '@type': 'Person', name: site.founder.name, jobTitle: site.founder.jobTitle },
+  numberOfEmployees: { '@type': 'QuantitativeValue', value: 14 },
+  knowsAbout: [
+    'Architecture', 'Architecture d’intérieur', 'Design de mobilier', 'Ingénierie', 'Génie civil', 'Structures',
+    'Management de projet', 'Assistance à maîtrise d’ouvrage (AMO)', 'OPC', 'BIM', 'Hôtellerie de luxe', 'Management de chantier',
+  ],
+};
+if (people) {
+  organisation.employee = equipe.people.map((p) => ({ '@type': 'Person', name: p.name.replace(/\b([A-ZÀ-Ý]+)\b/g, (w) => w.charAt(0) + w.slice(1).toLowerCase()), jobTitle: p.role }));
+}
+const graph: Record<string, unknown>[] = [organisation];
+if (!title) graph.push({ '@type': 'WebSite', '@id': `${home}#site`, url: home, name: site.name, inLanguage: 'fr', publisher: { '@id': `${home}#organisation` } });
+if (crumbs.length) {
+  graph.push({
+    '@type': 'BreadcrumbList',
+    itemListElement: [{ name: 'Accueil', path: '/' }, ...crumbs].map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: abs(c.path) })),
+  });
+}
+graph.push(...schema);
+---
+<!doctype html>
+<html lang="fr" transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1'} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#141414" />
+    <meta name="author" content={site.name} />
+    <meta name="geo.region" content="MA-06" />
+    <meta name="geo.placename" content="Casablanca" />
+    <link rel="icon" href={href('/favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={href('/apple-touch-icon.png')} />
+    <link rel="sitemap" href={href('/sitemap-index.xml')} />
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="BOHARCHI GROUP, architecture, ingénierie et management de projet à Casablanca" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })} />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Aller au contenu</a>
+    <div id="curtain" transition:persist="curtain" aria-hidden="true">
+      <div class="curtain__panel">
+        <div class="curtain__slab curtain__slab--a"></div>
+        <div class="curtain__slab curtain__slab--b"></div>
+        <div class="curtain__fill"></div>
+      </div>
+      <div class="curtain__label"><span class="curtain__code"></span><span class="curtain__title"></span></div>
+    </div>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+    <script>
+      import { start } from '../engine/astro';
+      import { setupMotion } from '../motion/setup';
+      start(setupMotion);
+    </script>
+  </body>
+</html>

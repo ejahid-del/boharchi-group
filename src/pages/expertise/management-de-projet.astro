@@ -1,0 +1,54 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Items from '../../components/Items.astro';
+import Feature from '../../components/Feature.astro';
+import Cta from '../../components/Cta.astro';
+import { managementDeProjet as b } from '../../data/content';
+import { img } from '../../lib/images';
+
+const crumbs = [{ name: 'Expertise', path: '/expertise/management-de-projet/' }, { name: b.title, path: '/expertise/management-de-projet/' }];
+---
+<Base
+  title="Management de projet et AMO au Maroc"
+  description="Représentation du maître d’ouvrage, AMO, études, coûts, planning, travaux et OPC : de la stratégie d’investissement à la mise en exploitation."
+  crumbs={crumbs}
+  schema={[{ '@type': 'Service', name: 'Management de projet et assistance à maîtrise d’ouvrage (AMO)', serviceType: 'Management de projet', provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: 'Maroc' }]}
+>
+  <PageHero letter="B" code=".01" title={b.title} lead={b.lead} image={img('photos/tour-chantier')} alt="Bâtiment hôtelier en cours de construction, structure vitrée et chantier au premier plan" crumbs={crumbs} position="50% 55%">
+    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="services">
+    <div class="wrap">
+      <SectionHead id="services" code="B.01" title={b.servicesTitle} text={b.servicesLead} />
+      <div class="stack__cell stack__cell--dark" style="margin-bottom: 2.5rem" data-reveal="up">
+        <h3>{b.hub.title}</h3><p>{b.hub.text}</p>
+      </div>
+      <div class="services">
+        {b.services.map((s, i) => (
+          <section class="service" aria-labelledby={`svc-${i}`} data-reveal="up" data-delay={i * 0.08}>
+            <p class="service__n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+            <h3 class="service__title" id={`svc-${i}`}>{s.title}</h3>
+            <ul class="ticks">{s.items.map((t) => <li>{t}</li>)}</ul>
+          </section>
+        ))}
+      </div>
+      <div class="stack__cell stack__cell--band" style="margin-top: 2.5rem" data-reveal="up">
+        <h3>{b.result.label}</h3><p style="color:var(--c-fg)">{b.result.text}</p>
+      </div>
+    </div>
+  </section>
+
+  <Feature lines={b.quote} image={img('photos/equipe-chantier-barcelo')} alt="Réunion de chantier : intervenants en casques et gilets de sécurité sur un projet hôtelier" position="50% 30%" />
+
+  <section class="sec sec--paper" aria-labelledby="indicateurs">
+    <div class="wrap">
+      <SectionHead id="indicateurs" title={b.indicatorsTitle} />
+      <Items items={b.indicators} cols={6} upper numbered />
+    </div>
+  </section>
+
+  <Cta />
+</Base>

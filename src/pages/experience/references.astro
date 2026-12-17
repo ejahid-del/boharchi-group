@@ -1,0 +1,116 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHead from '../../components/SectionHead.astro';
+import Items from '../../components/Items.astro';
+import Figures from '../../components/Figures.astro';
+import Cta from '../../components/Cta.astro';
+import { references as c1, projets as c2, figures } from '../../data/content';
+import { current, register, registerNote } from '../../data/references';
+import { img } from '../../lib/images';
+
+const crumbs = [{ name: 'Expérience', path: '/experience/references/' }, { name: 'Références', path: '/experience/references/' }];
+
+const cat = (sector: string) =>
+  /Hôtellerie|Restauration/.test(sector) ? 'hotel'
+  : /Résidentiel/.test(sector) ? 'residentiel'
+  : /Santé/.test(sector) ? 'sante'
+  : /Sport/.test(sector) ? 'sport'
+  : /Infrastructure|Aménagement urbain|Télécommunications/.test(sector) ? 'infra'
+  : 'autres';
+const filters = [
+  { id: 'all', label: 'Tous' },
+  { id: 'hotel', label: 'Hôtellerie & restauration' },
+  { id: 'residentiel', label: 'Résidentiel' },
+  { id: 'sante', label: 'Santé' },
+  { id: 'sport', label: 'Sport' },
+  { id: 'infra', label: 'Infrastructures & urbanisme' },
+  { id: 'autres', label: 'Autres secteurs' },
+];
+const c1Figures = [
+  { value: 14, pad: 2, label: 'Équipe · Membres de l’équipe' },
+  { value: 6, pad: 2, label: 'Compétences · Domaines d’expertise' },
+  { value: 12, pad: 2, suffix: '+', label: 'Réseau · Partenaires stratégiques' },
+];
+---
+<Base
+  title="Références et projets en hôtellerie de luxe"
+  description="Plus de 40 références : Ritz-Carlton Marrakech, Four Seasons Malabata, Royal Hideaway, Barceló, santé, sport et infrastructures, au Maroc et ailleurs."
+  crumbs={crumbs}
+  schema={[{ '@type': 'ItemList', name: 'Références de projets BOHARCHI GROUP', numberOfItems: register.length, itemListElement: register.map((r) => ({ '@type': 'ListItem', position: r.n, name: `${r.project} (${r.place})` })) }]}
+>
+  <PageHero letter="C" code=".01" title={c1.title} lead={c1.lead} image={img('photos/interieur-restaurant')} alt="Restaurant d’hôtel aux murs sombres, luminaires suspendus et banquettes, en noir et blanc" crumbs={crumbs} position="50% 55%">
+    {c1.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  </PageHero>
+
+  <section class="sec" aria-labelledby="secteurs">
+    <div class="wrap">
+      <SectionHead id="secteurs" code="C.01" title={c1.sectorsTitle} />
+      <Items items={c1.sectors} cols={3} upper numbered />
+      <div style="margin-top: clamp(3rem, 2rem + 3vw, 5rem)">
+        <h3 class="kicker" style="margin-bottom: 1rem" data-reveal="up">Chiffres clés</h3>
+        <Figures items={c1Figures} cols={3} />
+      </div>
+      <p class="statement" style="margin-top: clamp(3rem, 2rem + 3vw, 5rem); max-width: 30ch" data-split="lines">{c1.quote}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="projets" id="projets-section">
+    <div class="wrap">
+      <SectionHead id="projets" code={c2.code} title={c2.title} lead={c2.lead} text={c2.body} />
+      <h3 class="h-m" style="margin-bottom: 0.6rem" data-reveal="up">{c2.currentTitle}</h3>
+      <p class="muted" style="max-width: 70ch; margin-bottom: 2rem" data-reveal="up">{c2.currentText}</p>
+      <div class="current" role="list">
+        {current.map((p) => (
+          <article class="current__row" role="listitem" data-reveal="up">
+            <h4 class="current__name">{p.project}</h4>
+            <p class="current__place">{p.place}</p>
+            <p class="current__year">{p.year}</p>
+            <p class="current__mission">{p.mission}<span>{p.detail}</span></p>
+          </article>
+        ))}
+      </div>
+      <div style="margin-top: 2.5rem">
+        <Figures items={c2.currentFigures.map((f) => ({ value: f.value, label: f.label }))} cols={3} />
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="registre" data-register>
+    <div class="wrap">
+      <SectionHead id="registre" title={c2.registerTitle} text={`${register.length} références de projets, de 2015 à 2026, au Maroc, en Europe, en Afrique, en Asie et en Amérique.`} />
+      <div class="filters" role="group" aria-label="Filtrer les références par secteur">
+        {filters.map((f, i) => <button type="button" class="chip" data-filter={f.id} aria-pressed={i === 0 ? 'true' : 'false'}>{f.label}</button>)}
+      </div>
+      <p class="register-count" aria-live="polite" data-count-label>{register.length} références affichées sur {register.length}</p>
+      <div class="table-wrap">
+        <table class="table table--cards">
+          <caption class="sr-only">Registre des références de projets de BOHARCHI GROUP</caption>
+          <thead><tr><th scope="col">N°</th><th scope="col">Période</th><th scope="col">Projet</th><th scope="col">Lieu</th><th scope="col">Secteur</th><th scope="col">Périmètre d’intervention</th></tr></thead>
+          <tbody>
+            {register.map((r) => (
+              <tr data-cat={cat(r.sector)}>
+                <td class="num" data-label="N°">{String(r.n).padStart(2, '0')}</td>
+                <td data-label="Période" class="num">{r.period}</td>
+                <th scope="row" data-label="Projet" style="font-size:0.98rem;letter-spacing:0;text-transform:none;font-weight:600;border-bottom:1px solid var(--c-line);padding:1rem 1rem 1rem 0;vertical-align:top">{r.project}</th>
+                <td data-label="Lieu">{r.place}</td>
+                <td data-label="Secteur">{r.sector}</td>
+                <td data-label="Périmètre d’intervention">{r.scope}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p class="muted" style="margin-top: 1.2rem; font-size: var(--t-s)">{registerNote}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--ink" aria-labelledby="chiffres">
+    <div class="wrap">
+      <SectionHead id="chiffres" title="Chiffres clés" text={c2.figuresText} />
+      <Figures items={figures} cols={3} />
+    </div>
+  </section>
+
+  <Cta />
+</Base>

@@ -1,0 +1,29 @@
+---
+import logo from '../assets/logo/logo-boharchi.svg?raw';
+import { chapters, site } from '../data/site';
+import { cover } from '../data/content';
+import { href } from '../lib/url';
+const year = new Date().getFullYear();
+---
+<footer class="ftr">
+  <div class="wrap ftr__top">
+    <div class="ftr__brand">
+      <span class="ftr__logo" set:html={logo} />
+      <p class="ftr__tag">{cover.tagline}</p>
+      <p class="muted" style="color: var(--c-muted-dark)">{cover.sector}<br />{cover.place}</p>
+    </div>
+    {chapters.map((ch) => (
+      <nav class="ftr__col" aria-label={`${ch.letter}, ${ch.title}`}>
+        <h2><b aria-hidden="true">{ch.letter}</b>{ch.title}</h2>
+        <ul>
+          {ch.items.map((it) => <li><a class="draw" href={href(it.href)}>{it.label}</a></li>)}
+        </ul>
+      </nav>
+    ))}
+  </div>
+  <p class="ftr__giant" aria-hidden="true">BOHARCHI GROUP</p>
+  <div class="wrap ftr__bottom">
+    <span>© {year} {site.name} · {cover.span}</span>
+    <a class="draw" href={href('/contact/')}>Contact</a>
+  </div>
+</footer>

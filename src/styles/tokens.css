@@ -1,0 +1,66 @@
+/* BOHARCHI GROUP · design tokens, tirés de la plaquette (monochrome, Sora, coupe à 45°). */
+
+@font-face {
+  font-family: 'Sora';
+  src: url('../assets/fonts/sora-100_800-normal.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+/* Fallback métrique proche de Sora : limite le décalage au chargement de la police. */
+@font-face {
+  font-family: 'Sora Fallback';
+  src: local('Arial');
+  size-adjust: 107%;
+  ascent-override: 92%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Couleurs, nommées par rôle */
+  --c-bg: #ffffff;        /* papier */
+  --c-paper: #f4f4f3;     /* fond de section alterné */
+  --c-band: #e7e7e7;      /* la bande diagonale de la plaquette */
+  --c-slate: #6b6b6b;     /* bandeau de chapitre (texte blanc ≥ 5:1) */
+  --c-fg: #141414;        /* encre */
+  --c-muted: #575757;     /* texte secondaire (≥ 5.5:1 sur papier et bande) */
+  --c-line: rgb(20 20 20 / 0.14);
+  --c-line-strong: rgb(20 20 20 / 0.32);
+  --c-accent: #141414;
+  --c-curtain: #141414;
+  --c-on-dark: #f4f4f3;
+  --c-muted-dark: #b9b9b9;
+
+  /* Familles */
+  --f-display: 'Sora', 'Sora Fallback', system-ui, sans-serif;
+  --f-body: 'Sora', 'Sora Fallback', system-ui, sans-serif;
+
+  /* Échelle fluide (375 px → 1440 px) */
+  --t-mega: clamp(7rem, 3rem + 18vw, 21rem);
+  --t-xxl: clamp(2.6rem, 1.1rem + 6.2vw, 7.4rem);
+  --t-xl: clamp(2.2rem, 1.2rem + 4.2vw, 5rem);
+  --t-l: clamp(1.7rem, 1.25rem + 1.9vw, 2.9rem);
+  --t-m: clamp(1.2rem, 1.02rem + 0.75vw, 1.7rem);
+  --t-body: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+  --t-s: 0.875rem;
+  --t-xs: 0.75rem;
+
+  /* Espace */
+  --u: clamp(0.5rem, 0.35rem + 0.6vw, 1rem);
+  --gutter: clamp(1.25rem, 0.7rem + 2vw, 3rem);
+  --max: 1600px;
+  --sec: clamp(4.5rem, 2.5rem + 7vw, 10rem);   /* rythme de section, varié par classe */
+  --hdr: 4.5rem;
+
+  /* Forme : aucun arrondi, des angles d'architecte. Seule oblique autorisée : 45°. */
+  --radius: 0px;
+
+  /* Couches */
+  --z-content: 1;
+  --z-header: 50;
+  --z-menu: 70;
+  --z-curtain: 90;
+  --z-loader: 100;
+}

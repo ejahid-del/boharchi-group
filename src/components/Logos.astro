@@ -1,0 +1,16 @@
+---
+import { Image } from 'astro:assets';
+import { img } from '../lib/images';
+import { pourquoi } from '../data/content';
+const logos = pourquoi.logos;
+---
+<div class="marquee" data-marquee>
+  <div class="marquee__track" data-track>
+    <ul class="marquee__group" aria-label="Partenaires et références du réseau">
+      {logos.map((l) => <li><Image src={img(`logos/${l.file}`)} alt={l.alt} height={96} /></li>)}
+    </ul>
+    <ul class="marquee__group" aria-hidden="true">
+      {logos.map((l) => <li><Image src={img(`logos/${l.file}`)} alt="" height={96} /></li>)}
+    </ul>
+  </div>
+</div>

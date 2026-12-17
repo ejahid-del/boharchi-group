@@ -1,0 +1,18 @@
+---
+import { Image } from 'astro:assets';
+import type { Person } from '../data/content';
+import { img } from '../lib/images';
+interface Props { person: Person; lead?: boolean }
+const { person: p, lead = false } = Astro.props;
+---
+<article class:list={['person', { 'person--lead': lead }]} data-reveal="up">
+  <div class="person__photo">
+    <Image src={img(`equipe/${p.slug}`)} alt={`Portrait de ${p.name}, ${p.role}`} width={lead ? 560 : 360} />
+  </div>
+  <div class="person__copy" style={lead ? undefined : 'display:grid;gap:0.7rem'}>
+    {p.group && <p class="person__group">{p.group}</p>}
+    <h3 class="person__name">{p.name}</h3>
+    <p class="person__role">{p.role}{p.focus && <span>{p.focus}</span>}</p>
+    <div class="person__bio">{p.bio.map((b) => <p>{b}</p>)}</div>
+  </div>
+</article>

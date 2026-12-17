@@ -1,0 +1,19 @@
+---
+interface Props { head: string[]; rows: string[][]; caption: string }
+const { head, rows, caption } = Astro.props;
+---
+<div class="table-wrap" data-reveal="up">
+  <table class="table table--cards">
+    <caption class="sr-only">{caption}</caption>
+    <thead><tr><th scope="col">N°</th><th scope="col">{head[0]}</th><th scope="col">{head[1]}</th></tr></thead>
+    <tbody>
+      {rows.map(([n, phase, out]) => (
+        <tr>
+          <td class="num" data-label="N°">{n}</td>
+          <th scope="row" style="font-size:1rem;letter-spacing:0;text-transform:none;font-weight:600;border-bottom:1px solid var(--c-line);padding:1rem 1rem 1rem 0" data-label={head[0]}>{phase}</th>
+          <td data-label={head[1]}>{out}</td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>

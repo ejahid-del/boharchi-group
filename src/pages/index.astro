@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Feature from '../components/Feature.astro';
+import Figures from '../components/Figures.astro';
+import Logos from '../components/Logos.astro';
+import Cta from '../components/Cta.astro';
+import { cover, quiSommesNous, vision, projets, pourquoi, figures } from '../data/content';
+import { current } from '../data/references';
+import { chapters, site } from '../data/site';
+import { href } from '../lib/url';
+import { img } from '../lib/images';
+
+const tower = img('photos/tour-chantier');
+---
+<Base description={site.description}>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="band" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="hero__grid">
+        <div class="hero__text">
+          <p class="hero__meta kicker" data-reveal="fade" data-intro><span>{site.name}</span><span>{cover.place}</span><span>{cover.span}</span></p>
+          <h1 class="hero__title" id="hero-title" data-split="lines" data-intro>La complexité <em>est notre domaine</em></h1>
+          <p class="hero__sub" data-split="lines" data-intro data-delay="0.25">{cover.sector}. Architecture, ingénierie et management de projet.</p>
+          <div class="hero__cta" data-reveal="up" data-intro data-delay="0.45">
+            <a class="btn" href={href('/expertise/management-de-projet/')}>Nos expertises <span class="btn__arrow" aria-hidden="true">→</span></a>
+            <a class="link" href={href('/experience/references/')}>Voir nos références</a>
+          </div>
+        </div>
+        <div class="hero__visual">
+          <div class="symbol" data-symbol>
+            <div class="symbol__slab symbol__slab--a">
+              <Image class="symbol__img" src={tower} alt="Tour hôtelière en construction, façade vitrée vue en contre-plongée depuis le chantier" widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" fetchpriority="high" data-critical />
+            </div>
+            <div class="symbol__slab symbol__slab--b" aria-hidden="true">
+              <Image class="symbol__img" src={tower} alt="" widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" />
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="hero__disciplines">
+        {cover.disciplines.map((d, i) => (
+          <div class="discipline" data-reveal="up" data-intro data-delay={0.55 + i * 0.08}>
+            <h2>{d.title}</h2>
+            <p>{d.text}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="qui">
+    <div class="wrap grid" style="row-gap: 3rem">
+      <p class="code" style="grid-column: 1 / span 2">{quiSommesNous.code}</p>
+      <div style="grid-column: 3 / -1">
+        <h2 class="sr-only" id="qui">{quiSommesNous.title}</h2>
+        <p class="statement" data-split="lines">{quiSommesNous.body[0]}</p>
+      </div>
+      <div class="prose muted" style="grid-column: 3 / span 5" data-reveal="up">
+        <p>{quiSommesNous.body[1]}</p>
+        <p style="margin-top:1.6rem"><a class="link" href={href('/identite/')} style="color:var(--c-fg)">Découvrir notre identité</a></p>
+      </div>
+      <p class="lead" style="grid-column: 9 / -1; align-self: end" data-split="lines" data-delay="0.15">{quiSommesNous.quote.map((l) => <span>{l}</span>)}</p>
+    </div>
+  </section>
+
+  <section class="sec sec--paper" aria-labelledby="sommaire-titre">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="sommaire-titre" data-split="lines">Sommaire</h2>
+        <p class="sh__text" data-reveal="up">{vision.lead[0]}. {vision.lead[1]}.</p>
+      </div>
+      <div class="index">
+        {chapters.map((ch, i) => (
+          <section class="index__col" aria-labelledby={`idx-${ch.letter}`} data-reveal="up" data-delay={i * 0.1}>
+            <p class="index__letter" aria-hidden="true">{ch.letter}</p>
+            <h3 class="index__title" id={`idx-${ch.letter}`}>{ch.title}</h3>
+            <ul>
+              {ch.items.map((it) => (
+                <li><a class="index__link" href={href(it.href)}><span class="index__code">{ch.letter}.{it.code}</span><span class="index__label">{it.label}</span><span class="index__arrow" aria-hidden="true">→</span></a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="encours">
+    <div class="wrap">
+      <div class="sh">
+        <p class="sh__code" aria-hidden="true">{projets.code}</p>
+        <h2 class="sh__title" id="encours" data-split="lines">{projets.currentTitle}</h2>
+        <p class="lead sh__lead" data-split="lines">{projets.lead.map((l) => <span>{l}</span>)}</p>
+        <p class="sh__text" data-reveal="up">{projets.currentText}</p>
+      </div>
+      <div class="current" role="list">
+        {current.map((p) => (
+          <article class="current__row" role="listitem" data-reveal="up">
+            <h3 class="current__name">{p.project}</h3>
+            <p class="current__place">{p.place}</p>
+            <p class="current__year">{p.year}</p>
+            <p class="current__mission">{p.mission}<span>{p.detail}</span></p>
+          </article>
+        ))}
+      </div>
+      <div style="margin-top: 3rem">
+        <Figures items={projets.currentFigures.map((f) => ({ value: f.value, label: f.label }))} cols={3} />
+      </div>
+      <p style="margin-top: 2.5rem" data-reveal="up"><a class="btn" href={href('/experience/references/')}>Les 42 références <span class="btn__arrow" aria-hidden="true">→</span></a></p>
+    </div>
+  </section>
+
+  <Feature lines={vision.closing} image={img('photos/chantier-casque')} alt="Membre de l’équipe BOHARCHI GROUP sur un chantier, casque de sécurité marqué du logo" position="50% 35%" />
+
+  <section class="sec sec--ink" aria-labelledby="chiffres">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="chiffres" data-split="lines">Chiffres clés</h2>
+        <p class="sh__text" data-reveal="up">{projets.figuresText}</p>
+      </div>
+      <Figures items={figures} cols={3} />
+    </div>
+  </section>
+
+  <section class="sec sec--tight" aria-labelledby="reseau">
+    <div class="wrap">
+      <div class="sh sh--solo">
+        <h2 class="sh__title" id="reseau" data-split="lines">Un réseau établi</h2>
+        <p class="sh__text" data-reveal="up">{pourquoi.network}</p>
+      </div>
+    </div>
+    <Logos />
+  </section>
+
+  <Cta />
+</Base>
