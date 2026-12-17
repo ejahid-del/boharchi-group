@@ -17,7 +17,7 @@ const crumbs = [{ name: c5.title, path: route('why', lang) }];
 <Base
   lang={lang}
   route="why"
-  title={t('Pourquoi nous choisir : AMO et architecture', 'Why choose us: project management and architecture')}
+  title={t('Pourquoi nous choisir : AMO et architecture', 'Why us: project management and architecture')}
   description={t(
     'Vision stratégique, intelligence architecturale et expertise technique : un conseil indépendant qui protège l’investissement du client.',
     'Strategic vision, architectural intelligence and technical expertise: independent advice that protects the client’s investment.',
@@ -25,7 +25,7 @@ const crumbs = [{ name: c5.title, path: route('why', lang) }];
   crumbs={crumbs}
 >
   <PageHero lang={lang} letter="C" code=".05" kicker={t('Conseil indépendant pour investisseurs et groupes hôteliers', 'Independent advice for investors and hotel groups')} title={c5.title} lead={c5.lead} image={img('photos/chantier-casque')} alt={t('Sur le chantier, un casque de sécurité marqué du logo BOHARCHI GROUP', 'On site, a safety helmet bearing the BOHARCHI GROUP logo')} crumbs={crumbs} position="50% 30%">
-    <p data-reveal="up" data-intro data-delay="0.3">{c5.body}</p>
+    <p class="rise" style="--d:0.3s">{c5.body}</p>
   </PageHero>
 
   <section class="sec" aria-labelledby="distingue">

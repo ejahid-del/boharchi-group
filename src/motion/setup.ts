@@ -3,7 +3,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, setTransition, stopScroll, startScroll, ease, isTouch, prefersReducedMotion } from '../engine';
-import { curtainLabels } from '../i18n';
+import { curtainLabels } from '../i18n/routes';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -30,6 +30,16 @@ const preload = (src: string) => {
   preloaded.add(src);
   const i = new Image(); i.decoding = 'async'; i.src = src;
 };
+function preloadWhenIdle() {
+  // Ordinateur et bonne connexion : les photos du rideau sont prêtes avant le premier clic.
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  if (nav.connection?.saveData || /2g/.test(nav.connection?.effectiveType || '') || !matchMedia('(hover: hover) and (min-width: 1024px)').matches) return;
+  const run = () => {
+    const urls = [...new Set(Object.values(media()))];
+    urls.forEach((u, i) => setTimeout(() => preload(u), i * 250));
+  };
+  addEventListener('load', () => setTimeout(run, 2500), { once: true });
+}
 function preloadOnIntent() {
   const handler = (e: Event) => {
     const a = (e.target as HTMLElement).closest?.('a[href]') as HTMLAnchorElement | null;
@@ -230,10 +240,11 @@ function indexPreview() {
     };
     const hideBox = () => { if (!visible) return; visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.8, duration: 0.35, ease: ease.out }); };
     gsap.set(box, { scale: 0.8 });
-    links.forEach((a) => { a.addEventListener('pointerenter', showBox); a.addEventListener('pointerleave', hideBox); });
+    links.forEach((a) => { a.addEventListener('pointerenter', showBox); a.addEventListener('pointerleave', hideBox); a.addEventListener('pointerdown', hideBox); });
+    document.addEventListener('astro:before-preparation', hideBox);
     addEventListener('pointermove', move, { passive: true });
     const off = onScroll(() => { const el = document.elementFromPoint(px, py); if (!el || !el.closest('a.index__link')) hideBox(); });
-    return () => { removeEventListener('pointermove', move); off(); box.remove(); links.forEach((a) => { a.removeEventListener('pointerenter', showBox); a.removeEventListener('pointerleave', hideBox); }); };
+    return () => { removeEventListener('pointermove', move); off(); box.remove(); document.removeEventListener('astro:before-preparation', hideBox); links.forEach((a) => { a.removeEventListener('pointerenter', showBox); a.removeEventListener('pointerleave', hideBox); a.removeEventListener('pointerdown', hideBox); }); };
   });
 }
 
@@ -322,7 +333,7 @@ function registerFilters() {
       rows.forEach((r) => { const show = cat === 'all' || r.dataset.cat === cat; r.hidden = !show; if (show) n++; });
       chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.filter === cat)));
       if (count) count.textContent = en
-        ? `${n} reference${n > 1 ? 's' : ''} shown out of ${rows.length}`
+        ? `Showing ${n} of ${rows.length} references`
         : `${n} référence${n > 1 ? 's' : ''} affichée${n > 1 ? 's' : ''} sur ${rows.length}`;
       ScrollTrigger.refresh();
     };
@@ -333,6 +344,7 @@ function registerFilters() {
 
 export function setupMotion() {
   preloadOnIntent();
+  preloadWhenIdle();
   curtainTransition();
   themeToggle();
   headerOnScroll();

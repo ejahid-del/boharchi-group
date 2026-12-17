@@ -32,7 +32,7 @@ const alts = lang === 'en'
   schema={[{ '@type': 'Service', name: t('Ingénierie et génie civil', 'Engineering and civil engineering'), serviceType: t('Ingénierie', 'Engineering'), provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: [t('Maroc', 'Morocco'), t('Afrique', 'Africa')] }]}
 >
   <PageHero lang={lang} letter="B" code=".03" kicker={t('Ingénierie, génie civil et structures au Maroc et en Afrique', 'Engineering, civil and structural design in Morocco and Africa')} title={b.title} lead={b.lead} image={img('photos/reseaux-techniques')} alt={t('Réseaux techniques de grande section et intervenants sur un chantier d’infrastructure', 'Large-diameter technical networks and workers on an infrastructure site')} crumbs={crumbs} position="50% 45%">
-    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+    {b.body.map((p, i) => <p class="rise" style={`--d:${0.3 + i * 0.1}s`}>{p}</p>)}
   </PageHero>
 
   <section class="sec" aria-labelledby="integree">
@@ -76,7 +76,7 @@ const alts = lang === 'en'
   <section class="sec sec--paper" aria-labelledby="livrables">
     <div class="wrap">
       <SectionHead id="livrables" title={b.deliverablesTitle} />
-      <Deliverables head={b.deliverablesHead} rows={b.deliverables} caption={t('Livrables types d’ingénierie par phase du projet', 'Typical engineering deliverables by project stage')} />
+      <Deliverables lang={lang} head={b.deliverablesHead} rows={b.deliverables} caption={t('Livrables types d’ingénierie par phase du projet', 'Typical engineering deliverables by project stage')} />
     </div>
   </section>
 

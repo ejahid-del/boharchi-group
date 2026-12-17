@@ -25,7 +25,7 @@ const crumbs = [{ name: 'Expertise', path: route('expertise', lang) }, { name: b
   schema={[{ '@type': 'Service', name: t('Management de projet et assistance à maîtrise d’ouvrage (AMO)', 'Project management and owner’s representation'), serviceType: t('Management de projet', 'Project management'), provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: t('Maroc', 'Morocco') }]}
 >
   <PageHero lang={lang} letter="B" code=".01" kicker={t('AMO et management de projet hôtelier au Maroc', 'Owner’s representation and hospitality project management in Morocco')} title={b.title} lead={b.lead} image={img('photos/tour-chantier')} alt={t('Bâtiment hôtelier en cours de construction, structure vitrée et chantier au premier plan', 'Hotel building under construction, glazed structure and the site in the foreground')} crumbs={crumbs} position="50% 55%">
-    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+    {b.body.map((p, i) => <p class="rise" style={`--d:${0.3 + i * 0.1}s`}>{p}</p>)}
   </PageHero>
 
   <section class="sec" aria-labelledby="services">

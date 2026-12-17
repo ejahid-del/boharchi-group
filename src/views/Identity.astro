@@ -15,6 +15,8 @@ const t = tr(lang);
 const { quiSommesNous: a1, vision: a2, organisation: a3, equipe: a4 } = content(lang);
 const crumbs = [{ name: t('Identité', 'Identity'), path: route('identity', lang) }];
 const [leader, ...team] = a4.people;
+const idWho = lang === 'en' ? 'who-we-are' : 'qui-sommes-nous';
+const idTeam = lang === 'en' ? 'team' : 'equipe';
 ---
 <Base
   lang={lang}
@@ -27,13 +29,13 @@ const [leader, ...team] = a4.people;
   crumbs={crumbs}
   people
 >
-  <PageHero lang={lang} letter="A" kicker={t('Cabinet d’architecture, d’ingénierie et de management de projet à Casablanca', 'Architecture, engineering and project management firm in Casablanca')} title={t('Identité', 'Identity')} lead={a1.lead} image={img('photos/facade')} alt={t('Façade contemporaine en panneaux clairs et vitrages, détail en contre-plongée', 'Contemporary facade of light panels and glazing, seen from below')} crumbs={crumbs} position="50% 40%">
-    <p data-reveal="up" data-intro data-delay="0.3">{a1.body[0]}</p>
+  <PageHero lang={lang} letter="A" kicker={t('Cabinet d’architecture, d’ingénierie et de management de projet à Casablanca', 'Architecture, engineering and project management firm in Casablanca')} title={t('Identité', 'Identity')} lead={a1.lead} image={img('photos/facade')} alt={t('Façade contemporaine en panneaux clairs et vitrages, détail en contre-plongée', 'Contemporary façade of light panels and glazing, seen from below')} crumbs={crumbs} position="50% 40%">
+    <p class="rise" style="--d:0.3s">{a1.body[0]}</p>
   </PageHero>
 
-  <section class="sec" aria-labelledby="qui-sommes-nous">
+  <section class="sec" aria-labelledby={idWho}>
     <div class="wrap">
-      <SectionHead id="qui-sommes-nous" code={a1.code} title={a1.title} lead={a1.quote} />
+      <SectionHead id={idWho} code={a1.code} title={a1.title} lead={a1.quote} />
       <div class="grid">
         <div class="prose" style="grid-column: 3 / span 7" data-reveal="up">
           {a1.body.slice(1).map((p) => <p>{p}</p>)}
@@ -80,9 +82,9 @@ const [leader, ...team] = a4.people;
     </div>
   </section>
 
-  <section class="sec sec--paper" aria-labelledby="equipe">
+  <section class="sec sec--paper" aria-labelledby={idTeam}>
     <div class="wrap">
-      <SectionHead id="equipe" code={a4.code} title={a4.title} lead={a4.lead} />
+      <SectionHead id={idTeam} code={a4.code} title={a4.title} lead={a4.lead} />
       <div class="people">
         <Person person={leader} lead lang={lang} />
         {team.map((p) => <Person person={p} lang={lang} />)}

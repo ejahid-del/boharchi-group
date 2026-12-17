@@ -9,7 +9,7 @@ const t = tr(lang);
 ---
 <div class="marquee" data-marquee>
   <div class="marquee__track" data-track>
-    <ul class="marquee__group" aria-label={t('Partenaires et références du réseau', 'Partners and network references')}>
+    <ul class="marquee__group" aria-label={t('Partenaires et références du réseau', 'Partner network')}>
       {logos.map((l) => <li><Image src={img(`logos/${l.file}`)} alt={l.alt} height={96} /></li>)}
     </ul>
     <ul class="marquee__group" aria-hidden="true">

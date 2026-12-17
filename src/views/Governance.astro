@@ -26,7 +26,7 @@ const s = b.structure;
   crumbs={crumbs}
 >
   <PageHero lang={lang} letter="B" code=".05" kicker={t('Pilotage, reporting et maîtrise de l’investissement', 'Project controls, reporting and investment protection')} title={b.title} lead={b.lead} image={img('photos/equipe-chantier-barcelo')} alt={t('Équipe de pilotage en gilets et casques échangeant sur un chantier hôtelier', 'Project team in vests and helmets meeting on a hotel construction site')} crumbs={crumbs} position="50% 25%">
-    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+    {b.body.map((p, i) => <p class="rise" style={`--d:${0.3 + i * 0.1}s`}>{p}</p>)}
   </PageHero>
 
   <section class="sec" aria-labelledby="structure">

@@ -47,8 +47,8 @@ export function syncFlags() {
 
 function initPage() {
   syncFlags();
-  ctx = gsap.context(() => {
-    intro = initReveals(document);
+  ctx = gsap.context((self: gsap.Context) => {
+    intro = initReveals(document, self);
     initMagnetic(document);
   });
   ready = true;

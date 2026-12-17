@@ -78,21 +78,35 @@ function blockTween(el: HTMLElement, paused: boolean) {
   return gsap.fromTo(el, from, vars);
 }
 
-/** Wire every reveal inside `root`. Returns the intro timeline (paused) for the page entrance. */
-export function initReveals(root: ParentNode = document) {
+/** Wire every reveal inside `root`. Returns the intro timeline (paused) for the page entrance.
+ *  Only intro elements are prepared at once; the others are prepared when they approach the
+ *  viewport (one IntersectionObserver), inside the page's gsap.context so navigation reverts them. */
+export function initReveals(root: ParentNode = document, ctx?: gsap.Context) {
   const intro = gsap.timeline({ paused: true });
   if (prefersReducedMotion()) return intro;
+  const lazy: HTMLElement[] = [];
 
   root.querySelectorAll<HTMLElement>('[data-split]').forEach((el) => {
-    const isIntro = el.hasAttribute('data-intro');
-    const play = splitTween(el, isIntro);
-    if (isIntro) intro.add(play, 0);
+    if (el.hasAttribute('data-intro')) intro.add(splitTween(el, true), 0);
+    else lazy.push(el);
   });
   root.querySelectorAll<HTMLElement>('[data-reveal]').forEach((el) => {
-    const isIntro = el.hasAttribute('data-intro');
-    const t = blockTween(el, isIntro);
-    if (isIntro) intro.add(() => t.play(), 0);
+    if (el.hasAttribute('data-intro')) { const t = blockTween(el, true); intro.add(() => t.play(), 0); }
+    else lazy.push(el);
   });
+  if (lazy.length) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        io.unobserve(e.target);
+        const el = e.target as HTMLElement;
+        const make = () => { if (el.hasAttribute('data-split')) splitTween(el, false); else blockTween(el, false); };
+        if (ctx) ctx.add(make); else make();
+      });
+    }, { rootMargin: '0px 0px 35% 0px' });
+    lazy.forEach((el) => io.observe(el));
+    if (ctx) ctx.add(() => () => io.disconnect());
+  }
   root.querySelectorAll<HTMLElement>('[data-parallax]').forEach((el) => {
     const amount = parseFloat(el.dataset.parallax || '0.15');
     gsap.fromTo(el, { yPercent: -amount * 100 }, {

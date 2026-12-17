@@ -27,7 +27,7 @@ export async function routeMedia() {
   if (cache) return cache;
   const out: Record<string, string> = {};
   for (const key of Object.keys(routeImage) as (keyof typeof routeImage)[]) {
-    const pic = await getImage({ src: img(routeImage[key]), width: 1280, format: 'webp', quality: 72 });
+    const pic = await getImage({ src: img(routeImage[key]), width: 1280, format: 'webp', quality: 60 });
     for (const lang of langs) out[href(route(key, lang))] = pic.src;
   }
   cache = out;

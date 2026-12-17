@@ -24,8 +24,8 @@ const otherHref = href(route(key === 'notFound' ? 'home' : key, other));
       ))}
     </nav>
     <div class="hdr__tools">
-      <a class="lang-switch" href={otherHref} hreflang={other} lang={other} data-astro-reload aria-label={t('English version', 'Version française')}>
-        <span class:list={{ 'is-on': lang === 'fr' }}>FR</span><span aria-hidden="true">/</span><span class:list={{ 'is-on': lang === 'en' }}>EN</span>
+      <a class="lang-switch" href={otherHref} hreflang={other} data-astro-reload>
+        <span class:list={{ 'is-on': lang === 'fr' }}>FR</span><span aria-hidden="true">/</span><span class:list={{ 'is-on': lang === 'en' }}>EN</span><span class="sr-only">, <span lang={other}>{t('English version', 'version française')}</span></span>
       </a>
       <button class="theme-switch" type="button" aria-pressed="false" data-theme-toggle title={t('Version en couleur', 'Colour version')}>
         <span class="theme-switch__dot" aria-hidden="true"></span><span class="theme-switch__label">{t('Couleur', 'Colour')}</span>
@@ -62,8 +62,8 @@ const otherHref = href(route(key === 'notFound' ? 'home' : key, other));
     </div>
     <div class="som__visual" aria-hidden="true" data-som-visual>
       <div class="symbol">
-        <div class="symbol__slab symbol__slab--a"><img class="symbol__img" alt="" decoding="async" /></div>
-        <div class="symbol__slab symbol__slab--b"><img class="symbol__img" alt="" decoding="async" /></div>
+        <div class="symbol__slab symbol__slab--a"><img class="symbol__img" alt="" decoding="async" width="1280" height="1280" /></div>
+        <div class="symbol__slab symbol__slab--b"><img class="symbol__img" alt="" decoding="async" width="1280" height="1280" /></div>
       </div>
       <p class="som__visual-label"><span data-som-code></span><span data-som-title></span></p>
     </div>

@@ -24,7 +24,7 @@ const crumbs = [{ name: c6.title, path: route('contact', lang) }];
   schema={[{ '@type': 'ContactPage', name: t('Contact BOHARCHI GROUP', 'Contact BOHARCHI GROUP'), about: { '@type': 'Organization', name: 'BOHARCHI GROUP' } }]}
 >
   <PageHero lang={lang} letter="C" code=".06" kicker={t('Cabinet d’architecture et d’ingénierie à Casablanca, Maroc', 'Architecture and engineering firm in Casablanca, Morocco')} title={c6.title} lead={c6.lead} image={img('photos/afrique-panorama')} alt={t('Panorama d’un site d’infrastructures, bassins et éoliennes à l’horizon', 'Panorama of an infrastructure site, basins and wind turbines on the horizon')} crumbs={crumbs} position="50% 60%">
-    <p data-reveal="up" data-intro data-delay="0.3">{quiSommesNous.body[1]}</p>
+    <p class="rise" style="--d:0.3s">{quiSommesNous.body[1]}</p>
   </PageHero>
 
   <section class="sec" aria-labelledby="coordonnees">
@@ -41,7 +41,7 @@ const crumbs = [{ name: c6.title, path: route('contact', lang) }];
         </dl>
       </div>
       <div style="grid-column: 7 / -1" data-reveal="up" data-delay="0.1">
-        <SectionHead title={t('Explorer le sommaire', 'Explore the contents')} level={3} />
+        <SectionHead title={t('Explorer le sommaire', 'Browse the site')} level={3} />
         <ul>
           {chapters(lang).flatMap((ch) => ch.items.map((it) => (
             <li><a class="index__link" href={href(it.href)} data-preview-route={it.href}><span class="index__code">{ch.letter}.{it.code}</span><span class="index__label">{it.label}</span><span class="index__arrow" aria-hidden="true">→</span></a></li>

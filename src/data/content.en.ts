@@ -37,7 +37,7 @@ export const vision = {
   lead: ['Complexity demands clarity', 'Ambition demands rigour'],
   vision: [
     'To be a trusted multidisciplinary partner for complex real estate developments, combining architectural excellence, technical performance and strategic oversight.',
-    'We believe that the true value of a project lies as much in its architectural expression as in its economic relevance, operational efficiency and long-term performance.',
+    'We believe that the true value of a project lies as much in its architectural expression as in its economic soundness, operational efficiency and long-term performance.',
   ],
   philosophy: [
     'We approach every project as an interconnected system. Architectural, technical, financial and operational decisions must remain consistent.',
@@ -71,7 +71,7 @@ export const organisation = {
   external: 'External partnerships',
   partnersTitle: 'Strategic partnerships',
   partners: [
-    { name: 'JOUSSOUR', kind: 'Engineering consultancy (BET)', text: 'Specialist studies · Technical design', note: 'Engineering support' },
+    { name: 'JOUSSOUR', kind: 'Engineering consultancy (BET) + Engineering', text: 'Specialist studies · Technical design', note: 'Engineering support' },
     { name: 'RE STUDIO', kind: 'Architecture practice', text: 'Architectural concept · Design support', note: 'Architectural resources' },
   ],
 };

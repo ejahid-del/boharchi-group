@@ -35,7 +35,7 @@ const [first, ...rest] = cover.tagline.split(' ');
         <div class="hero__visual">
           <div class="symbol" data-symbol>
             <div class="symbol__slab symbol__slab--a">
-              <Image class="symbol__img" src={tower} alt={t('Tour hôtelière en construction, façade vitrée vue en contre-plongée depuis le chantier', 'Hotel tower under construction, glazed facade seen from below on site')} widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" fetchpriority="high" data-critical />
+              <Image class="symbol__img" src={tower} alt={t('Tour hôtelière en construction, façade vitrée vue en contre-plongée depuis le chantier', 'Hotel tower under construction, glazed façade seen from below on site')} widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" fetchpriority="high" data-critical />
             </div>
             <div class="symbol__slab symbol__slab--b" aria-hidden="true">
               <Image class="symbol__img" src={tower} alt="" widths={[480, 720, 960, 1280]} sizes="(max-width: 1023px) 90vw, 40vw" loading="eager" />
@@ -99,19 +99,16 @@ const [first, ...rest] = cover.tagline.split(' ');
         <p class="lead sh__lead" data-split="lines">{projets.lead.map((l) => <span>{l}{' '}</span>)}</p>
         <p class="sh__text" data-reveal="up">{projets.currentText}</p>
       </div>
-      <div class="current" role="list">
+      <ul class="current">
         {current.map((p) => (
-          <article class="current__row" role="listitem" data-reveal="up">
+          <li class="current__row" data-reveal="up">
             <h3 class="current__name">{p.project}</h3>
             <p class="current__place">{p.place}</p>
             <p class="current__year">{p.year}</p>
             <p class="current__mission">{p.mission}<span>{p.detail}</span></p>
-          </article>
+          </li>
         ))}
-      </div>
-      <div style="margin-top: 3rem">
-        <Figures items={projets.currentFigures.map((f) => ({ value: f.value, label: f.label }))} cols={3} />
-      </div>
+      </ul>
       <p style="margin-top: 2.5rem" data-reveal="up"><a class="btn" href={href(route('refs', lang))}>{t('Les 42 références', 'All 42 references')} <span class="btn__arrow" aria-hidden="true">→</span></a></p>
     </div>
   </section>

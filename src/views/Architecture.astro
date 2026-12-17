@@ -16,7 +16,7 @@ const t = tr(lang);
 const { architectureDesign: b } = content(lang);
 const crumbs = [{ name: 'Expertise', path: route('expertise', lang) }, { name: b.title, path: route('arch', lang) }];
 const alts = lang === 'en'
-  ? ['Contemporary villa with white volumes, large glazing and a pool', 'Hotel lounge in neutral tones, bespoke furniture and integrated lighting', 'Facade detail: glazed curtain wall and aluminium profiles', 'Sculptural lounge chair and furniture design sketches', 'BIM model of a building with exposed floors and structure']
+  ? ['Contemporary villa with white volumes, large glazing and a pool', 'Hotel lounge in neutral tones, bespoke furniture and integrated lighting', 'Façade detail: glazed curtain wall and aluminium profiles', 'Sculptural lounge chair and furniture design sketches', 'BIM model of a building with exposed floors and structure']
   : ['Villa contemporaine aux volumes blancs, baies vitrées et bassin', 'Salon d’hôtel aux tons neutres, mobilier sur mesure et éclairage intégré', 'Détail de façade : mur-rideau vitré et profilés en aluminium', 'Chaise longue sculpturale et croquis de conception de mobilier', 'Maquette numérique BIM d’un immeuble aux planchers et structures apparents'];
 ---
 <Base
@@ -25,13 +25,13 @@ const alts = lang === 'en'
   title={t('Architecture et design d’intérieur à Casablanca', 'Architecture and interior design in Casablanca')}
   description={t(
     'Conception architecturale, architecture d’intérieur, façades, mobilier sur mesure et BIM, du concept initial au suivi de chantier, à Casablanca.',
-    'Architectural design, interior architecture, facades, bespoke furniture and BIM, from initial concept to site follow-up, in Casablanca.',
+    'Architectural design, interior architecture, façades, bespoke furniture and BIM, from initial concept to site follow-up, in Casablanca.',
   )}
   crumbs={crumbs}
   schema={[{ '@type': 'Service', name: t('Architecture et design d’intérieur', 'Architecture and interior design'), serviceType: 'Architecture', provider: { '@type': 'Organization', name: 'BOHARCHI GROUP' }, areaServed: t('Maroc', 'Morocco') }]}
 >
-  <PageHero lang={lang} letter="B" code=".02" kicker={t('Architecte et architecture d’intérieur à Casablanca', 'Architects and interior architecture in Casablanca')} title={b.title} lead={b.lead} image={img('photos/royal-hideaway')} alt={t('Tour de l’hôtel Royal Hideaway, façade rythmée de fenêtres et enseigne en contre-plongée', 'Royal Hideaway hotel tower, rhythmic facade and signage seen from below')} crumbs={crumbs} position="50% 30%">
-    {b.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  <PageHero lang={lang} letter="B" code=".02" kicker={t('Architecte et architecture d’intérieur à Casablanca', 'Architects and interior architecture in Casablanca')} title={b.title} lead={b.lead} image={img('photos/royal-hideaway')} alt={t('Tour de l’hôtel Royal Hideaway, façade rythmée de fenêtres et enseigne en contre-plongée', 'Royal Hideaway hotel tower, rhythmic façade and signage seen from below')} crumbs={crumbs} position="50% 30%">
+    {b.body.map((p, i) => <p class="rise" style={`--d:${0.3 + i * 0.1}s`}>{p}</p>)}
   </PageHero>
 
   <section class="sec" aria-labelledby="demarche">
@@ -73,7 +73,7 @@ const alts = lang === 'en'
   <section class="sec sec--paper" aria-labelledby="livrables">
     <div class="wrap">
       <SectionHead id="livrables" title={b.deliverablesTitle} />
-      <Deliverables head={b.deliverablesHead} rows={b.deliverables} caption={t('Livrables types par phase de conception', 'Typical deliverables by design stage')} />
+      <Deliverables lang={lang} head={b.deliverablesHead} rows={b.deliverables} caption={t('Livrables types par phase de conception', 'Typical deliverables by design stage')} />
     </div>
   </section>
 

@@ -647,3 +647,22 @@ html.theme-wipe::view-transition-new(root) { animation: theme-cut 1.15s cubic-be
 /* Organigramme : nœud partagé Architecture / Design intérieur */
 .org__shared { grid-column: 2 / span 2; grid-row: 2; border-style: dashed; text-align: center; }
 @media (max-width: 1023px) { .org__shared { grid-column: 1 / -1; grid-row: auto; } }
+
+@media (max-width: 560px) { .hero__meta { letter-spacing: 0.12em; gap: 0.4rem 1.2rem; } }
+
+/* Texte d'ouverture des pages : visible dès le premier affichage, simple glissement */
+.motion .rise { animation: rise 1.2s cubic-bezier(0.19, 1, 0.22, 1) var(--d, 0.3s) both; }
+@keyframes rise { from { transform: translateY(22px); } to { transform: none; } }
+/* Retouches du jury */
+.preview { translate: 14% -50%; }
+html[data-theme='couleur'] .feature::after { background: linear-gradient(to top, rgb(16 43 92 / 0.9) 0%, rgb(16 43 92 / 0.6) 45%, rgb(16 43 92 / 0.12) 82%); }
+.people > .person:not(.person--lead) .person__group { min-height: 2.9em; }
+.lead, .lead span, .statement, .feature__text span, .cta__lead span { text-wrap: balance; }
+.btn { white-space: nowrap; }
+.phero__band { background-image: linear-gradient(rgb(255 255 255 / 0.06) 1px, transparent 1px), linear-gradient(90deg, rgb(255 255 255 / 0.06) 1px, transparent 1px); background-size: 28px 28px; background-position: -1px -1px; }
+@media (hover: hover) { .theme-switch[aria-pressed='true']:hover .theme-switch__dot::before { clip-path: polygon(0 0, 60% 0, 40% 100%, 0 100%); } }
+@media (max-width: 520px) {
+  .figures { --cols: 1 !important; }
+  .figure, .figure + .figure { padding-left: 0; border-left: 0; }
+  .ftr__col, .ftr__col:first-of-type { grid-column: span 6; }
+}

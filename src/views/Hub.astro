@@ -24,7 +24,7 @@ const crumbs = [{ name: ch.title, path: route(key, lang) }];
   lang={lang}
   route={key}
   title={isB
-    ? t('Expertise : management de projet, architecture et ingénierie', 'Expertise: project management, architecture, engineering')
+    ? t('Expertise : AMO, architecture et ingénierie', 'Expertise: project management and design')
     : t('Expérience : références et projets au Maroc', 'Experience: references and projects in Morocco')}
   description={isB
     ? t('Management de projet et AMO, architecture et design, ingénierie, méthodologie de projet, gouvernance et reporting : nos expertises.', 'Project management and owner’s representation, architecture and design, engineering, project methodology, governance and reporting.')
@@ -41,12 +41,12 @@ const crumbs = [{ name: ch.title, path: route(key, lang) }];
     lead={isB ? c.cover.disciplines.map((d) => d.title) : c.references.lead}
     image={img(isB ? 'photos/tour-chantier' : 'photos/interieur-restaurant')}
     alt={isB
-      ? t('Tour en construction, façade vitrée et échafaudages vus du chantier', 'Tower under construction, glazed facade and scaffolding seen from the site')
+      ? t('Tour en construction, façade vitrée et échafaudages vus du chantier', 'Tower under construction, glazed façade and scaffolding seen from the site')
       : t('Restaurant d’hôtel aux luminaires suspendus, en noir et blanc', 'Hotel restaurant with pendant lights, in black and white')}
     crumbs={crumbs}
     position="50% 45%"
   >
-    <p data-reveal="up" data-intro data-delay="0.3">{isB ? c.quiSommesNous.body[2] : c.references.body[0]}</p>
+    <p class="rise" style="--d:0.3s">{isB ? c.quiSommesNous.body[2] : c.references.body[0]}</p>
   </PageHero>
 
   <section class="sec" aria-labelledby="rubriques">

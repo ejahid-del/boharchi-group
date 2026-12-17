@@ -13,8 +13,9 @@ const { lang } = Astro.props;
 const t = tr(lang);
 const { expertiseTechnique: c3, chantier: c4 } = content(lang);
 const crumbs = [{ name: t('Expérience', 'Experience'), path: route('experience', lang) }, { name: c3.title, path: route('tech', lang) }];
+const idSite = lang === 'en' ? 'site-management' : 'chantier';
 const drawingAlts = lang === 'en'
-  ? ['Exploded axonometric of a building showing the coordination of structure, services and facades', 'Exploded view of a complex-geometry roof: layers, structure and panels', 'Facade engineering plans and sections with dimensions and fixing details', 'Interior fit-out details: dimensioned furniture elevations and sections']
+  ? ['Exploded axonometric of a building showing the coordination of structure, services and façades', 'Exploded view of a complex-geometry roof: layers, structure and panels', 'Façade engineering plans and sections with dimensions and fixing details', 'Interior fit-out details: dimensioned furniture elevations and sections']
   : ['Axonométrie éclatée d’un bâtiment montrant la coordination des structures, réseaux et façades', 'Éclaté d’une toiture à géométrie complexe : couches, structure et panneaux', 'Plans et coupes d’ingénierie de façade avec cotes et détails de fixation', 'Détails d’aménagement intérieur : élévations et sections de mobilier cotées'];
 ---
 <Base
@@ -23,12 +24,12 @@ const drawingAlts = lang === 'en'
   title={t('Expertise technique et management de chantier', 'Technical expertise and site management')}
   description={t(
     'Façades, détails d’exécution, BIM et conception paramétrique, structures ; supervision de chantier, contrôle qualité et suivi HSE.',
-    'Facades, construction details, BIM and parametric design, structures; site supervision, quality control and HSE monitoring.',
+    'Façades, construction details, BIM and parametric design, structures; site supervision, quality control and HSE monitoring.',
   )}
   crumbs={crumbs}
 >
-  <PageHero lang={lang} letter="C" code=".03" kicker={t('Façades, BIM, structures et suivi de chantier', 'Facades, BIM, structures and site supervision')} title={c3.title} lead={c3.lead} image={img('photos/revue-des-plans')} alt={t('Ingénieurs et conducteurs de travaux en casques penchés sur des plans d’exécution', 'Engineers and site managers in helmets reviewing construction drawings')} crumbs={crumbs} position="50% 40%">
-    {c3.body.map((p, i) => <p data-reveal="up" data-intro data-delay={0.3 + i * 0.1}>{p}</p>)}
+  <PageHero lang={lang} letter="C" code=".03" kicker={t('Façades, BIM, structures et suivi de chantier', 'Façades, BIM, structures and site supervision')} title={c3.title} lead={c3.lead} image={img('photos/revue-des-plans')} alt={t('Ingénieurs et conducteurs de travaux en casques penchés sur des plans d’exécution', 'Engineers and site managers in helmets reviewing construction drawings')} crumbs={crumbs} position="50% 40%">
+    {c3.body.map((p, i) => <p class="rise" style={`--d:${0.3 + i * 0.1}s`}>{p}</p>)}
   </PageHero>
 
   <section class="sec" aria-labelledby="portfolio">
@@ -52,9 +53,9 @@ const drawingAlts = lang === 'en'
     </div>
   </section>
 
-  <section class="sec" aria-labelledby="chantier">
+  <section class="sec" aria-labelledby={idSite}>
     <div class="wrap">
-      <SectionHead id="chantier" code={c4.code} title={c4.title} lead={c4.lead} />
+      <SectionHead id={idSite} code={c4.code} title={c4.title} lead={c4.lead} />
       <div class="grid" style="row-gap: 2.5rem; align-items: start">
         <div class="prose" style="grid-column: 1 / span 5" data-reveal="up">
           <p>{c4.body}</p>
