@@ -2,7 +2,7 @@
 // Tout passe par l'horloge GSAP (pas de requestAnimationFrame ni d'écouteur scroll maison).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onPage, onScroll, setTransition, stopScroll, startScroll, scrollToTarget, ease, isTouch, prefersReducedMotion } from '../engine';
+import { onPage, onScroll, setTransition, setLoaderExit, stopScroll, startScroll, scrollToTarget, ease, isTouch, prefersReducedMotion } from '../engine';
 import { curtainLabels } from '../i18n/routes';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -360,7 +360,66 @@ function registerFilters() {
   });
 }
 
+/* ── Ouverture de marque : le S se forme, puis l'écran se coupe à 45° (première visite de la session) ── */
+function brandIntro() {
+  const root = document.getElementById('loader');
+  if (!root) return;
+  if (!document.documentElement.classList.contains('has-intro')) { root.remove(); return; }
+  setLoaderExit((el) => {
+    const halves = el.querySelectorAll<HTMLElement>('.loader__half');
+    const d = Math.max(innerWidth, innerHeight) * 0.78;
+    return gsap.timeline()
+      .to(halves[0], { x: 16, y: -16, duration: 0.55, ease: ease.inOut }, 0)
+      .to(halves[1], { x: -16, y: 16, duration: 0.55, ease: ease.inOut }, 0)
+      .to(el.querySelectorAll('[data-loader-out], .loader__count'), { yPercent: -110, autoAlpha: 0, duration: 0.5, ease: 'power3.in', stagger: 0.05 }, 0)
+      .to(el.querySelector('.loader__center'), { autoAlpha: 0, duration: 0.3 }, 0.32)
+      .to(el.querySelector('.loader__panel--a'), { x: -d, y: -d, duration: 0.95, ease: ease.inOut }, 0.3)
+      .to(el.querySelector('.loader__panel--b'), { x: d, y: d, duration: 0.95, ease: ease.inOut }, 0.3);
+  });
+}
+
+/* ── Pieds de page : le grand nom se remplit en diagonale à mesure qu'il entre ── */
+function footerFill() {
+  onPage(() => {
+    const el = document.querySelector<HTMLElement>('.ftr__giant');
+    if (!el || prefersReducedMotion()) return;
+    gsap.fromTo(el, { '--fill': 0 }, { '--fill': 1, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom bottom', scrub: 0.6 } });
+  });
+}
+
+/* ── Ouvertures de chapitre : la lettre dérive, la photo respire (pause hors écran) ── */
+function heroIdle() {
+  onPage(() => {
+    const hero = document.querySelector<HTMLElement>('.phero');
+    if (!hero || prefersReducedMotion()) return;
+    const tweens: gsap.core.Tween[] = [];
+    const letter = hero.querySelector<HTMLElement>('.phero__letter');
+    const img = hero.querySelector<HTMLElement>('.phero__media img');
+    if (letter) tweens.push(gsap.to(letter, { x: 12, y: -12, duration: 6.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    if (img) tweens.push(gsap.fromTo(img, { scale: 1 }, { scale: 1.07, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    ScrollTrigger.create({ trigger: hero, start: 'top bottom', end: 'bottom top', onToggle: (s) => tweens.forEach((t) => (s.isActive ? t.resume() : t.pause())) });
+  });
+}
+
+/* ── Les grandes images s'inclinent avec la vitesse du défilement, puis se recalent ── */
+function velocitySkew() {
+  onPage(() => {
+    if (prefersReducedMotion() || isTouch()) return;
+    const els = [...document.querySelectorAll<HTMLElement>('.feature__img, .drawing__img, .domain__media, .person__photo')];
+    if (!els.length) return;
+    const setters = els.map((el) => gsap.quickTo(el, 'skewY', { duration: 0.6, ease: 'power3.out' }));
+    return onScroll(({ velocity }) => {
+      const v = gsap.utils.clamp(-2.5, 2.5, velocity / 10);
+      setters.forEach((s) => s(v));
+    });
+  });
+}
+
 export function setupMotion() {
+  brandIntro();
+  footerFill();
+  heroIdle();
+  velocitySkew();
   preloadOnIntent();
   preloadWhenIdle();
   curtainTransition();

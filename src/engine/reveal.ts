@@ -35,6 +35,7 @@ function splitTween(el: HTMLElement, isIntro: boolean) {
       const targets = type === 'lines' ? self.lines : type === 'words' ? self.words : self.chars;
       s.tween = gsap.from(targets, {
         yPercent: 110,
+        xPercent: type === 'chars' ? 0 : -3, // glisser en diagonale, puis se caler
         rotate: type === 'chars' ? 0 : 2,
         duration: durations[type],
         stagger: staggers[type],

@@ -14,7 +14,7 @@ const t = tr(lang);
 const { references: c1, projets: c2, figures } = content(lang);
 const { current, register, registerNote } = refs(lang);
 const { register: registerFr } = refs('fr');
-const crumbs = [{ name: t('Expérience', 'Experience'), path: route('experience', lang) }, { name: t('Références', 'References'), path: route('refs', lang) }];
+const crumbs = [{ name: t('Expérience', 'Experience'), path: route('experience', lang) }, { name: t('Références', 'Track record'), path: route('refs', lang) }];
 
 // Catégorie calculée sur le secteur français (stable quelle que soit la langue affichée).
 const cat = (n: number) => {
@@ -36,13 +36,13 @@ const filters = [
   { id: 'autres', label: t('Autres secteurs', 'Other sectors') },
 ];
 const c1Figures = [
-  { value: 14, pad: 2, label: t('Équipe · Membres de l’équipe', 'Team · Members') },
-  { value: 6, pad: 2, label: t('Compétences · Domaines d’expertise', 'Skills · Areas of expertise') },
+  { value: 14, pad: 2, label: t('Équipe · Membres de l’équipe', 'Team · Team members') },
+  { value: 6, pad: 2, label: t('Compétences · Domaines d’expertise', 'Capabilities · Fields of expertise') },
   { value: 12, pad: 2, suffix: '+', label: t('Réseau · Partenaires stratégiques', 'Network · Strategic partners') },
 ];
 const idProjects = lang === 'en' ? 'projects' : 'projets';
 const heads = lang === 'en'
-  ? ['No.', 'Period', 'Project', 'Location', 'Sector', 'Scope of work']
+  ? ['No.', 'Period', 'Project', 'Location', 'Sector', 'Scope of involvement']
   : ['N°', 'Période', 'Projet', 'Lieu', 'Secteur', 'Périmètre d’intervention'];
 const countLabel = (n: number, total: number) => lang === 'en'
   ? `Showing ${n} of ${total} references`

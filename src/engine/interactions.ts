@@ -5,8 +5,8 @@ import { isTouch, prefersReducedMotion } from './env';
 
 export function initMagnetic(root: ParentNode = document) {
   if (isTouch() || prefersReducedMotion()) return;
-  root.querySelectorAll<HTMLElement>('[data-magnetic]').forEach((el) => {
-    const strength = parseFloat(el.dataset.magnetic || '0.35');
+  root.querySelectorAll<HTMLElement>('[data-magnetic], .btn').forEach((el) => {
+    const strength = parseFloat(el.dataset.magnetic || (el.classList.contains('btn') ? '0.22' : '0.35'));
     const x = gsap.quickTo(el, 'x', { duration: 0.6, ease: 'power3.out' });
     const y = gsap.quickTo(el, 'y', { duration: 0.6, ease: 'power3.out' });
     const move = (e: PointerEvent) => {
@@ -30,11 +30,13 @@ export function initCursor() {
   const y = gsap.quickTo(follower, 'y', { duration: 0.45, ease: 'power3.out' });
   addEventListener('pointermove', (e) => {
     x(e.clientX); y(e.clientY);
-    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor]');
+    const target = (e.target as HTMLElement).closest<HTMLElement>('[data-cursor], a, button, [role="button"]');
     const text = target?.dataset.cursor || '';
     follower!.classList.toggle('is-active', !!text);
+    follower!.classList.toggle('is-link', !!target && !text);
+    follower!.classList.remove('is-out');
     if (label && label.textContent !== text) label.textContent = text;
   }, { passive: true });
-  document.addEventListener('pointerleave', () => follower!.classList.remove('is-active'));
+  document.addEventListener('pointerleave', () => { follower!.classList.remove('is-active', 'is-link'); follower!.classList.add('is-out'); });
   follower.classList.add('is-ready');
 }

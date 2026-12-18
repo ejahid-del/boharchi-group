@@ -6,6 +6,7 @@ import { href } from '../lib/url';
 import { routeMedia } from '../i18n/media';
 import fontUrl from '../assets/fonts/sora-100_800-normal.woff2?url';
 import Header from '../components/Header.astro';
+import symbol from '../assets/logo/symbol.svg?raw';
 import Footer from '../components/Footer.astro';
 import '../styles/tokens.css';
 import '../styles/engine.css';
@@ -125,6 +126,9 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
         try {
+          if (d.classList.contains('motion') && !sessionStorage.getItem('boharchi-intro')) { d.classList.add('has-intro'); sessionStorage.setItem('boharchi-intro', '1'); }
+        } catch (e) {}
+        try {
           var q = new URLSearchParams(location.search).get('theme');
           if (q === 'couleur' || q === 'nb') localStorage.setItem('boharchi-theme', q);
           if (localStorage.getItem('boharchi-theme') === 'couleur') d.dataset.theme = 'couleur';
@@ -135,6 +139,17 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
   </head>
   <body>
     <a class="skip-link" href="#main">{t('Aller au contenu', 'Skip to content')}</a>
+    <div id="loader" aria-hidden="true">
+      <div class="loader__panel loader__panel--a"></div>
+      <div class="loader__panel loader__panel--b"></div>
+      <div class="loader__center">
+        <div class="loader__mark"><span class="loader__half loader__half--a" set:html={symbol} /><span class="loader__half loader__half--b" set:html={symbol} /></div>
+        <p class="loader__word"><span data-loader-out>BOHARCHI GROUP</span></p>
+        <p class="loader__tag"><span data-loader-out>{c.cover.tagline}</span></p>
+      </div>
+      <p class="loader__count"><span data-loader-count>000</span></p>
+    </div>
+    <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor"><span class="cursor__slab"></span><span class="cursor__label" data-cursor-label></span></div>
     <div id="curtain" transition:persist="curtain" aria-hidden="true">
       <div class="curtain__panel">
         <div class="curtain__fill"></div>

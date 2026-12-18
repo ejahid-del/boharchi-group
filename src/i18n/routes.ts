@@ -55,10 +55,10 @@ export function chapters(lang: Lang): Chapter[] {
     {
       letter: 'C', title: t('Expérience', 'Experience'),
       items: [
-        { code: '01', label: t('Références', 'References'), href: r('refs') },
+        { code: '01', label: t('Références', 'Track record'), href: r('refs') },
         { code: '02', label: t('Projets sélectionnés', 'Selected projects'), href: `${r('refs')}#${lang === 'en' ? 'projects' : 'projets'}` },
         { code: '03', label: t('Expertise technique', 'Technical expertise'), href: r('tech') },
-        { code: '04', label: t('Suivi de chantier', 'Site supervision'), href: `${r('tech')}#${lang === 'en' ? 'site-management' : 'chantier'}` },
+        { code: '04', label: t('Suivi de chantier', 'Site management'), href: `${r('tech')}#${lang === 'en' ? 'site-management' : 'chantier'}` },
         { code: '05', label: t('Pourquoi BOHARCHI GROUP', 'Why BOHARCHI GROUP'), href: r('why') },
       ],
     },

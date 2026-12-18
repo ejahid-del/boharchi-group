@@ -3,7 +3,7 @@ import type { Lang } from '../i18n';
 
 export const site = {
   name: 'BOHARCHI GROUP',
-  tagline: { fr: 'La complexité est notre domaine', en: 'Complexity is our field' },
+  tagline: { fr: 'La complexité est notre domaine', en: 'Complexity is our territory' },
   role: { fr: 'Architecture, ingénierie, AMO à Casablanca', en: 'Architecture, engineering & project management' },
   description: {
     fr: 'Cabinet pluridisciplinaire à Casablanca : architecture, ingénierie et management de projet (AMO, OPC) pour l’hôtellerie de luxe et les projets complexes.',
@@ -19,7 +19,7 @@ export const site = {
       { country: { fr: 'Espagne', en: 'Spain' }, display: '+34 653 479 974', tel: '+34653479974' },
     ],
   },
-  founder: { name: 'Charif Bouharaoui', jobTitle: { fr: 'Fondateur et directeur général', en: 'Founder and Managing Director' } },
+  founder: { name: 'Charif Bouharaoui', jobTitle: { fr: 'Fondateur et directeur général', en: 'Founder & managing director' } },
 };
 
 export const pick = <T>(v: { fr: T; en: T }, lang: Lang) => v[lang];

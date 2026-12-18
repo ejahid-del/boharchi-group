@@ -13,7 +13,7 @@ const { lang } = Astro.props;
 const t = tr(lang);
 const { methodologie: b } = content(lang);
 const crumbs = [{ name: 'Expertise', path: route('expertise', lang) }, { name: b.title, path: route('method', lang) }];
-const check = t('Validation client', 'Client sign-off');
+const check = t('Validation client', 'Client validation');
 ---
 <Base
   lang={lang}
