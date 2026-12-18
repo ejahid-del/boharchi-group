@@ -7,8 +7,8 @@
 //   - "Elmehdi" (organisation chart) harmonised to "El Mehdi", as on the team page and in the French file;
 //   - the 4th engineering field repeats the title "Product & Furniture Design" by mistake: replaced with
 //     "Renewable energy development", the brochure's own name for that field (p. 21);
-//   - RACI column "BOHA" written "BOHARCHI", as in the French file;
 //   - paragraphs merged, and lines joined with "." or "·", where the French file keeps a single entry.
+// RACI column "BOHA" kept as in the brochure (p. 34): the firm's short name, as on its site wear (p. 44).
 // The English brochure has no contact page (C.06): the contact strings are kept from the earlier translation.
 
 export type Item = { title: string; text?: string };
@@ -494,7 +494,7 @@ export const gouvernance = {
     { title: 'C', text: 'Consulted', note: 'Provides expertise.' },
     { title: 'I', text: 'Informed', note: 'Receives information.' },
   ],
-  raciHead: ['Activity', 'Client', 'BOHARCHI', 'Architect', 'BET', 'Contractor'],
+  raciHead: ['Activity', 'Client', 'BOHA', 'Architect', 'BET', 'Contractor'],
   raci: [
     ['Project objectives', 'A', 'R', 'C', 'C', 'I'],
     ['Project programme', 'A', 'R', 'C', 'C', 'I'],

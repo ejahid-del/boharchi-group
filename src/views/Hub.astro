@@ -28,7 +28,7 @@ const crumbs = [{ name: ch.title, path: route(key, lang) }];
     : t('Expérience : références et projets au Maroc', 'Experience: references and projects in Morocco')}
   description={isB
     ? t('Management de projet et AMO, architecture et design, ingénierie, méthodologie de projet, gouvernance et reporting : nos expertises.', 'Project management and owner’s representation, architecture and design, engineering, project methodology, governance and reporting.')
-    : t('Références, projets sélectionnés, expertise technique, suivi de chantier et ce qui distingue BOHARCHI GROUP.', 'References, selected projects, technical expertise, site supervision and what sets BOHARCHI GROUP apart.')}
+    : t('Références, projets sélectionnés, expertise technique, suivi de chantier et ce qui distingue BOHARCHI GROUP.', 'Track record, selected projects, technical expertise, site management and what makes BOHARCHI GROUP different.')}
   crumbs={crumbs}
 >
   <PageHero
@@ -36,7 +36,7 @@ const crumbs = [{ name: ch.title, path: route(key, lang) }];
     letter={chapter}
     kicker={isB
       ? t('Management de projet, architecture et ingénierie au Maroc', 'Project management, architecture and engineering in Morocco')
-      : t('Plus de 40 références au Maroc, en Europe et en Afrique', 'Over 40 references in Morocco, Europe and Africa')}
+      : t('Plus de 40 références de projets sur quatre continents', '40+ project references across four continents')}
     title={ch.title}
     lead={isB ? c.cover.disciplines.map((d) => d.title) : c.references.lead}
     image={img(isB ? 'photos/tour-chantier' : 'photos/interieur-restaurant')}

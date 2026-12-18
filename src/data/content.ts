@@ -489,7 +489,7 @@ export const gouvernance = {
     { title: 'C', text: 'Consulté', note: 'Apporte son expertise.' },
     { title: 'I', text: 'Informé', note: 'Reçoit l’information.' },
   ],
-  raciHead: ['Activité', 'Client', 'BOHARCHI', 'Architecte', 'BET', 'Entreprise'],
+  raciHead: ['Activité', 'Client', 'BOHA', 'Architecte', 'BET', 'Entreprise'],
   raci: [
     ['Objectifs du projet', 'A', 'R', 'C', 'C', 'I'],
     ['Programme du projet', 'A', 'R', 'C', 'C', 'I'],
