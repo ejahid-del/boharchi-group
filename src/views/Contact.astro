@@ -5,6 +5,7 @@ import SectionHead from '../components/SectionHead.astro';
 import { chapters, content, route, tr, type Lang } from '../i18n';
 import { href } from '../lib/url';
 import { img } from '../lib/images';
+import { site } from '../data/site';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -32,6 +33,14 @@ const crumbs = [{ name: c6.title, path: route('contact', lang) }];
       <div style="grid-column: 1 / span 5">
         <h2 class="h-l" id="coordonnees" data-split="lines">BOHARCHI GROUP</h2>
         <dl class="contact-card" style="margin-top: 2rem" data-reveal="up">
+          <dt>{t('Email', 'Email')}</dt>
+          <dd><a class="link contact-card__mail" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></dd>
+          <dt>{t('Téléphone', 'Phone')}</dt>
+          <dd class="contact-card__phones">
+            {site.contact.phones.map((p) => (
+              <span class="contact-card__phone"><a class="link" href={`tel:${p.tel}`}>{p.display}</a><span class="contact-card__country">{p.country[lang]}</span></span>
+            ))}
+          </dd>
           <dt>{t('Siège', 'Head office')}</dt>
           <dd>{cover.place}</dd>
           <dt>{t('Domaines', 'Disciplines')}</dt>

@@ -669,3 +669,16 @@ html[data-theme='couleur'] .feature::after { background: linear-gradient(to top,
 
 /* Contour de focus visible sur les fonds sombres et colorés */
 .som :focus-visible, .sec--ink :focus-visible, .ftr :focus-visible, .phero__band :focus-visible, .feature :focus-visible { outline-color: var(--c-on-dark); }
+
+/* Coordonnées */
+.contact-card__mail { overflow-wrap: anywhere; }
+.contact-card__phones { display: grid; gap: 0.5rem; }
+.contact-card__phone { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.9rem; }
+.contact-card__country, .ftr__country { font-size: var(--t-xs); letter-spacing: 0.16em; text-transform: uppercase; }
+.contact-card__country { color: var(--c-muted); }
+.ftr__contact { display: grid; font-size: var(--t-s); }
+.ftr__contact a { display: inline-block; padding-block: 0.35rem; color: var(--c-on-dark); }
+.ftr__country { color: var(--c-muted-dark); margin-left: 0.7rem; }
+.cta__action { display: grid; justify-items: end; gap: 1.2rem; }
+.cta__mail { font-size: var(--t-s); letter-spacing: 0.02em; }
+@media (max-width: 960px) { .cta__action { justify-items: start; } }

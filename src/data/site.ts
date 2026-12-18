@@ -11,6 +11,14 @@ export const site = {
   },
   locality: 'Casablanca',
   countryCode: 'MA',
+  // Coordonnées données par Charif le 18/12/2026 ; adresse exacte à venir (la ville suffit en attendant).
+  contact: {
+    email: 'contact@boharchi.group',
+    phones: [
+      { country: { fr: 'Maroc', en: 'Morocco' }, display: '+212 7 03 20 23 25', tel: '+212703202325' },
+      { country: { fr: 'Espagne', en: 'Spain' }, display: '+34 653 479 974', tel: '+34653479974' },
+    ],
+  },
   founder: { name: 'Charif Bouharaoui', jobTitle: { fr: 'Fondateur et directeur général', en: 'Founder and Managing Director' } },
 };
 

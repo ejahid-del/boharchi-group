@@ -51,6 +51,9 @@ const organisation: Record<string, unknown> = {
   logo: { '@type': 'ImageObject', url: abs('/logo-boharchi.png'), width: 600, height: 680 },
   image: ogImage,
   address: { '@type': 'PostalAddress', addressLocality: site.locality, addressCountry: site.countryCode },
+  email: site.contact.email,
+  telephone: site.contact.phones[0].tel,
+  contactPoint: site.contact.phones.map((p) => ({ '@type': 'ContactPoint', contactType: 'customer service', telephone: p.tel, email: site.contact.email })),
   areaServed: [
     { '@type': 'Country', name: t('Maroc', 'Morocco') },
     { '@type': 'Place', name: t('Afrique', 'Africa') },

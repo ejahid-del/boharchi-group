@@ -2,6 +2,7 @@
 import logo from '../assets/logo/logo-boharchi.svg?raw';
 import { chapters, content, route, tr, type Lang } from '../i18n';
 import { href } from '../lib/url';
+import { site } from '../data/site';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = tr(lang);
@@ -15,6 +16,10 @@ const other: Lang = lang === 'fr' ? 'en' : 'fr';
       <span class="ftr__logo" set:html={logo} />
       <p class="ftr__tag">{c.cover.tagline}</p>
       <p style="color: var(--c-muted-dark)">{c.cover.sector}<br />{c.cover.place}</p>
+      <ul class="ftr__contact">
+        <li><a class="draw" href={`mailto:${site.contact.email}`}>{site.contact.email}</a></li>
+        {site.contact.phones.map((p) => <li><a class="draw" href={`tel:${p.tel}`}>{p.display}</a><span class="ftr__country">{p.country[lang]}</span></li>)}
+      </ul>
     </div>
     {chapters(lang).map((ch) => (
       <nav class="ftr__col" aria-label={`${ch.letter}, ${ch.title}`}>

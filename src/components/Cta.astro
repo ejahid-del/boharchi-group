@@ -1,5 +1,6 @@
 ---
 import { href } from '../lib/url';
+import { site } from '../data/site';
 import { content, route, tr, type Lang } from '../i18n';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -13,6 +14,7 @@ const { contact } = content(lang);
     <h2 class="cta__lead" id="cta-title" data-split="lines">{contact.lead.map((l) => <span>{l}{' '}</span>)}</h2>
     <div class="cta__action" data-reveal="up" data-delay="0.2">
       <a class="btn" href={href(route('contact', lang))}>{t('Parlons de votre projet', 'Tell us about your project')} <span class="btn__arrow" aria-hidden="true">→</span></a>
+      <a class="link cta__mail" href={`mailto:${site.contact.email}`}>{site.contact.email}</a>
     </div>
   </div>
 </section>
