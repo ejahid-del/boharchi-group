@@ -786,3 +786,32 @@ html[data-theme='couleur'] .phero[data-ch='C'] .phero__band { background-color: 
   .register td:nth-child(5) { grid-column: 1 / -1; grid-row: 3; font-size: var(--t-s); }
   .register td:nth-child(6) { grid-column: 1 / -1; grid-row: 4; font-size: var(--t-s); color: var(--c-muted); }
 }
+
+/* ── Plan du jury, 2e lot ── */
+#loader { display: none; }
+html.has-intro #loader:not([hidden]) { display: block; }
+.loader__half--a, .loader__half--b { animation-duration: 0.8s; }
+.loader__word span { animation-delay: 0.2s; animation-duration: 0.7s; }
+.loader__tag span { animation-delay: 0.3s; animation-duration: 0.7s; }
+/* Rideau : dalles centrées sans translate CSS (GSAP ne peut plus le replier) */
+.curtain__slab { inset: auto; left: calc(50% - 85vmax); top: calc(50% - 85vmax); width: 170vmax; height: 170vmax; translate: none; overflow: hidden; }
+/* Icônes des valeurs : le blanc du dessin se fond dans le fond de section */
+.item:has(> .item__icon) { isolation: auto; }
+/* Chiffres sur 3 colonnes : la 2e rangée repart du bord */
+@media (min-width: 861px) { .figures--3 .figure:nth-child(3n + 1) { padding-left: 0; border-left: 0; } }
+/* Puces de filtre : un trait qui se dessine au survol, même sur la puce active */
+.chip { position: relative; }
+.chip::after { content: ''; position: absolute; left: 1rem; right: 1rem; bottom: 0.55rem; height: 1px; background: currentColor; transform: scaleX(0); transform-origin: left; transition: transform 0.45s cubic-bezier(0.165, 0.84, 0.44, 1); }
+@media (hover: hover) { .chip:hover::after { transform: scaleX(1); } }
+.chip:focus-visible::after { transform: scaleX(1); }
+/* Fil d'Ariane : le séparateur termine la ligne au lieu d'ouvrir la suivante */
+.phero__crumbs li + li::before { content: none; }
+.phero__crumbs li:not(:last-child)::after { content: '/'; margin-left: 0.9rem; opacity: 0.75; }
+/* Liens texte : le trait passe sous les jambages et s'épaissit au survol */
+.link { padding-bottom: 0.22em; }
+@media (hover: hover) { .link:hover { background-size: 100% 3px; } }
+.link:focus-visible { background-size: 100% 3px; }
+/* Pied de page et titres de chapitre */
+.ftr__giant { translate: none; }
+.phero__title { line-height: 1.05; }
+.drawing { align-content: start; }

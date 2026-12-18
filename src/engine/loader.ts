@@ -8,8 +8,8 @@ export const setLoaderFormat = (fn: (p: number) => string) => { format = fn; };
 let exit: ((root: HTMLElement) => gsap.core.Timeline) | null = null;
 export const setLoaderExit = (fn: (root: HTMLElement) => gsap.core.Timeline) => { exit = fn; };
 
-const MIN = 1.1;
-const MAX = 2.6;
+const MIN = 0.6;
+const MAX = 1.2;
 
 function criticalAssets(): Promise<unknown>[] {
   const imgs = [...document.querySelectorAll<HTMLImageElement>('img[data-critical], [data-intro] img')];
@@ -37,7 +37,7 @@ export async function runLoader(): Promise<void> {
       const elapsed = (performance.now() - start) / 1000;
       const timeCap = Math.min(100, (elapsed / MIN) * 100);
       const goal = elapsed > MAX ? 100 : Math.min(target.v, timeCap);
-      shown.v += (goal - shown.v) * 0.12;
+      shown.v += (goal - shown.v) * 0.3;
       if (goal === 100 && shown.v > 99.5) shown.v = 100;
       if (count) count.textContent = format(shown.v);
       if (bar) bar.style.transform = `scaleX(${shown.v / 100})`;
@@ -45,7 +45,13 @@ export async function runLoader(): Promise<void> {
     };
     gsap.ticker.add(tick);
   });
-  if (exit) { await exit(root); return finish(root); }
+  if (exit) {
+    // La page joue son entrée pendant que l'ouverture se retire (repère « reveal »).
+    const tl = exit(root);
+    await new Promise<void>((r) => { tl.call(r, undefined, tl.labels.reveal ?? tl.duration()); });
+    tl.then(() => finish(root));
+    return;
+  }
   await gsap.timeline()
     .to(root.querySelectorAll('[data-loader-out]'), { yPercent: -110, duration: 0.7, ease: ease.inOut, stagger: 0.05 })
     .to(root, { clipPath: 'inset(0% 0% 100% 0%)', duration: 1, ease: ease.inOut }, '-=0.35');

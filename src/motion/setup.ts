@@ -73,7 +73,7 @@ function curtainTransition() {
         .set(label, { opacity: 0, y: 18 })
         .fromTo(a, { xPercent: 62, yPercent: -62 }, { xPercent: 0, yPercent: 0, duration: 0.9, ease: ease.inOut }, 0)
         .fromTo(b, { xPercent: -62, yPercent: 62 }, { xPercent: 0, yPercent: 0, duration: 0.9, ease: ease.inOut }, 0.04)
-        .to(fill, { opacity: 1, duration: 0.3, ease: 'none' }, 0.6)
+        .to(fill, { opacity: 1, duration: 0.22, ease: 'none' }, 0.4)
         .to(label, { opacity: 1, y: 0, duration: 0.5, ease: ease.out }, 0.62);
     },
     enter: (c) => {
@@ -319,37 +319,33 @@ function symbolDriver() {
     if (slabs.length !== 2 || prefersReducedMotion()) return;
     const st = { open: 1, sep: 0, ix: 0 };
     const aim = { x: 0 };
+    const touch = isTouch();
+    const qs = (el: HTMLElement) => [gsap.quickSetter(el, 'x', 'px'), gsap.quickSetter(el, 'y', 'px')] as const;
+    const [sa, ia, sb, ib] = [slabs[0], imgs[0], slabs[1], imgs[1]].map(qs);
     let w = root.clientWidth;
     const ro = new ResizeObserver(() => { w = root.clientWidth; });
     ro.observe(root);
     const apply = () => {
-      const t = gsap.ticker.time;
-      const drift = (Math.sin(t * 0.55) * 0.012 + st.ix * 0.016) * w; // respiration du plan de coupe
+      const drift = touch ? 0 : (Math.sin(gsap.ticker.time * 0.55) * 0.012 + st.ix * 0.016) * w; // respiration du plan de coupe
       const d = (st.open * 0.24 + st.sep * 0.06) * w + drift;
-      gsap.set(slabs[0], { x: d, y: -d });
-      gsap.set(imgs[0], { x: -d, y: d });
-      gsap.set(slabs[1], { x: -d, y: d });
-      gsap.set(imgs[1], { x: d, y: -d });
+      sa[0](d); sa[1](-d); ia[0](-d); ia[1](d); sb[0](-d); sb[1](d); ib[0](d); ib[1](-d);
     };
     gsap.set(slabs, { autoAlpha: 0 });
     apply();
     intro.add(gsap.to(slabs, { autoAlpha: 1, duration: 0.6, ease: 'none', stagger: 0.08 }), 0.05);
     intro.add(gsap.to(st, { open: 0, duration: 1.9, ease: ease.out, onUpdate: apply }), 0.05);
     gsap.to(imgs, { scale: 1.08, ease: 'none', scrollTrigger: { trigger: root, start: 'top top+=80', end: 'bottom top', scrub: true } });
-    ScrollTrigger.create({ trigger: root, start: 'top top+=80', end: 'bottom top', onUpdate: (s) => { st.sep = s.progress; } });
-    const touch = isTouch();
+    ScrollTrigger.create({ trigger: root, start: 'top top+=80', end: 'bottom top', onUpdate: (s) => { st.sep = s.progress; if (touch && st.open <= 0.001) apply(); } });
     const move = (e: PointerEvent) => { aim.x = (e.clientX / innerWidth - 0.5) - (e.clientY / innerHeight - 0.5); };
     if (!touch) addEventListener('pointermove', move, { passive: true });
-    const offScroll = touch ? onScroll(({ velocity }) => { aim.x = gsap.utils.clamp(-0.6, 0.6, velocity / 30); }) : () => {};
     const tick = () => {
       const r = gsap.ticker.deltaRatio();
-      if (touch) aim.x *= Math.pow(0.9, r);
       st.ix += (aim.x - st.ix) * (1 - Math.pow(0.94, r));
       if (st.open > 0.001) return; // l'ouverture pilote encore les dalles
       apply();
     };
-    const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) });
-    return () => { gsap.ticker.remove(tick); vis.kill(); offScroll(); ro.disconnect(); removeEventListener('pointermove', move); };
+    const vis = touch ? null : ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) });
+    return () => { gsap.ticker.remove(tick); vis?.kill(); ro.disconnect(); removeEventListener('pointermove', move); };
   });
 }
 
@@ -414,12 +410,13 @@ function brandIntro() {
     const halves = el.querySelectorAll<HTMLElement>('.loader__half');
     const d = Math.max(innerWidth, innerHeight) * 0.78;
     return gsap.timeline()
-      .to(halves[0], { x: 16, y: -16, duration: 0.55, ease: ease.inOut }, 0)
-      .to(halves[1], { x: -16, y: 16, duration: 0.55, ease: ease.inOut }, 0)
-      .to(el.querySelectorAll('[data-loader-out], .loader__count'), { yPercent: -110, autoAlpha: 0, duration: 0.5, ease: 'power3.in', stagger: 0.05 }, 0)
-      .to(el.querySelector('.loader__center'), { autoAlpha: 0, duration: 0.3 }, 0.32)
-      .to(el.querySelector('.loader__panel--a'), { x: -d, y: -d, duration: 0.95, ease: ease.inOut }, 0.3)
-      .to(el.querySelector('.loader__panel--b'), { x: d, y: d, duration: 0.95, ease: ease.inOut }, 0.3);
+      .to(halves[0], { x: 14, y: -14, duration: 0.35, ease: ease.inOut }, 0)
+      .to(halves[1], { x: -14, y: 14, duration: 0.35, ease: ease.inOut }, 0)
+      .to(el.querySelectorAll('[data-loader-out], .loader__count'), { yPercent: -110, autoAlpha: 0, duration: 0.35, ease: 'power3.in', stagger: 0.04 }, 0)
+      .to(el.querySelector('.loader__center'), { autoAlpha: 0, duration: 0.25 }, 0.15)
+      .addLabel('reveal', 0.3)
+      .to(el.querySelector('.loader__panel--a'), { x: -d, y: -d, duration: 0.7, ease: ease.inOut }, 0.15)
+      .to(el.querySelector('.loader__panel--b'), { x: d, y: d, duration: 0.7, ease: ease.inOut }, 0.15);
   });
 }
 
@@ -434,15 +431,10 @@ function footerFill() {
 
 /* ── Ouvertures de chapitre : la lettre dérive, la photo respire (pause hors écran) ── */
 function heroIdle() {
-  onPage(() => {
-    const hero = document.querySelector<HTMLElement>('.phero');
-    if (!hero || prefersReducedMotion()) return;
-    const tweens: gsap.core.Tween[] = [];
-    const letter = hero.querySelector<HTMLElement>('.phero__letter');
-    const img = hero.querySelector<HTMLElement>('.phero__media img');
-    if (letter) tweens.push(gsap.to(letter, { x: 12, y: -12, duration: 6.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-    if (img && !isTouch()) tweens.push(gsap.fromTo(img, { scale: 1 }, { scale: 1.07, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-    ScrollTrigger.create({ trigger: hero, start: 'top bottom', end: 'bottom top', onToggle: (s) => tweens.forEach((t) => (s.isActive ? t.resume() : t.pause())) });
+  onPage(({ intro }) => {
+    const letter = document.querySelector<HTMLElement>('.phero__letter');
+    if (!letter || prefersReducedMotion()) return;
+    intro.add(gsap.from(letter, { x: -48, y: 48, duration: 1.3, ease: ease.out }), 0.05);
   });
 }
 

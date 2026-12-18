@@ -4,7 +4,7 @@ interface Props { items: F[]; cols?: number }
 const { items, cols = 3 } = Astro.props;
 const show = (f: F) => (typeof f.value === 'number' ? `${String(f.value).padStart(f.pad ?? 0, '0')}${f.suffix ?? ''}` : f.value);
 ---
-<dl class="figures" style={`--cols:${cols}`}>
+<dl class:list={['figures', `figures--${cols}`]} style={`--cols:${cols}`}>
   {items.map((f) => (
     <div class="figure" data-reveal="up">
       <dt class="sr-only">{f.label}</dt>

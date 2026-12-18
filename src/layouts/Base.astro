@@ -86,7 +86,7 @@ const orgRef = { '@id': `${homeFr}#organisation` };
 graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } : {}), ...(s.about ? { about: orgRef } : {}), url: canonical })));
 ---
 <!doctype html>
-<html lang={lang} transition:animate="none">
+<html lang={lang} transition:animate="none" data-page={key}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -127,7 +127,7 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
         d.classList.add('js');
         if (!matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('motion');
         try {
-          if (d.classList.contains('motion') && !sessionStorage.getItem('boharchi-intro')) { d.classList.add('has-intro'); sessionStorage.setItem('boharchi-intro', '1'); }
+          if (d.classList.contains('motion') && d.dataset.page === 'home' && matchMedia('(hover: hover) and (pointer: fine)').matches && !sessionStorage.getItem('boharchi-intro')) { d.classList.add('has-intro'); sessionStorage.setItem('boharchi-intro', '1'); }
         } catch (e) {}
         try {
           var q = new URLSearchParams(location.search).get('theme');
@@ -140,6 +140,7 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
   </head>
   <body>
     <a class="skip-link" href="#main">{t('Aller au contenu', 'Skip to content')}</a>
+    <template id="loader-tpl">
     <div id="loader" aria-hidden="true">
       <div class="loader__panel loader__panel--a"></div>
       <div class="loader__panel loader__panel--b"></div>
@@ -152,6 +153,8 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
       </div>
       <p class="loader__count"><span data-loader-count>000</span></p>
     </div>
+    </template>
+    <script is:inline>(function () { var d = document.documentElement; if (!d.classList.contains('has-intro')) return; var t = document.getElementById('loader-tpl'); if (t) document.body.insertBefore(t.content.cloneNode(true), document.body.firstChild); })();</script>
     <div id="curtain" transition:persist="curtain" aria-hidden="true">
       <div class="curtain__panel">
         <div class="curtain__fill"></div>
