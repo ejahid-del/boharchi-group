@@ -33,7 +33,8 @@ Capture :     l'accueil, le titre « La complexité est notre domaine » face au
 - Corrections de la plaquette : « Elmehdi » harmonisé en « El Mehdi » ; le 4e domaine d'ingénierie portait par erreur le titre
   « Design de produits & mobilier », remplacé par « Développement des énergies renouvelables » (intitulé présent sur la même page) ;
   phrases coupées par la mise en page recollées.
-- Aucune coordonnée de contact dans la plaquette : la page Contact n'affiche que Casablanca, Maroc, en attendant l'email et le téléphone.
+- Coordonnées : la plaquette n'en donne pas ; l'email et les deux téléphones (Maroc, Espagne) ont été fournis par Charif le 18/12/2026 et vivent dans `src/data/site.ts` (`site.contact`). Page Contact, pied de page, appel à l'action et données structurées les lisent. L'adresse exacte viendra plus tard : en attendant, seulement « Casablanca, Maroc ».
+- Repos : la respiration des dalles du symbole (accueil) ne tourne qu'une fois l'ouverture finie (`st.open > 0.001` bloque la boucle pendant l'intro).
 
 ## Hébergement
 - GitHub Pages (gratuit) : https://ejahid-del.github.io/boharchi-group/

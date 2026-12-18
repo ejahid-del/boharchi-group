@@ -680,5 +680,5 @@ html[data-theme='couleur'] .feature::after { background: linear-gradient(to top,
 .ftr__contact a { display: inline-block; padding-block: 0.35rem; color: var(--c-on-dark); }
 .ftr__country { color: var(--c-muted-dark); margin-left: 0.7rem; }
 .cta__action { display: grid; justify-items: end; gap: 1.2rem; }
-.cta__mail { font-size: var(--t-s); letter-spacing: 0.02em; }
+.cta__mail { font-size: var(--t-s); letter-spacing: 0.02em; display: inline-block; padding-block: 0.45rem; }
 @media (max-width: 960px) { .cta__action { justify-items: start; } }

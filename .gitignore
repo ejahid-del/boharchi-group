@@ -25,3 +25,5 @@ pnpm-debug.log*
 
 # QA
 .shots*/
+.shots*.log
+.build-clean/

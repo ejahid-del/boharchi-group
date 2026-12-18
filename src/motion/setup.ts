@@ -280,7 +280,7 @@ function symbolDriver() {
     const apply = () => {
       const w = root.clientWidth;
       const t = gsap.ticker.time;
-      const drift = (Math.sin(t * 0.45) * 0.009 + st.ix * 0.016) * w; // respiration du plan de coupe
+      const drift = (Math.sin(t * 0.55) * 0.012 + st.ix * 0.016) * w; // respiration du plan de coupe
       const d = (st.open * 0.24 + st.sep * 0.06) * w + drift;
       gsap.set(slabs[0], { x: d, y: -d });
       gsap.set(imgs[0], { x: -d, y: d });
@@ -301,7 +301,7 @@ function symbolDriver() {
       const r = gsap.ticker.deltaRatio();
       if (touch) aim.x *= Math.pow(0.9, r);
       st.ix += (aim.x - st.ix) * (1 - Math.pow(0.94, r));
-      if (st.open < 0.999) return;
+      if (st.open > 0.001) return; // l'ouverture pilote encore les dalles
       apply();
     };
     const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) });
