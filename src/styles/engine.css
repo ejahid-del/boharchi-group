@@ -83,3 +83,6 @@ html:not(.js) #loader, #loader[hidden] { display: none; }
 /* Filet de sécurité : si le module JS ne s'exécute pas, tout redevient visible après 4 s. */
 .motion [data-split], .motion [data-reveal] { animation: reveal-fallback 0s 4s forwards; }
 @keyframes reveal-fallback { to { visibility: visible; } }
+
+/* « hidden » gagne toujours, même sur une ligne de tableau affichée en fiche sur mobile */
+[hidden] { display: none !important; }

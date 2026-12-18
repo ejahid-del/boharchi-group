@@ -2,7 +2,7 @@
 // Tout passe par l'horloge GSAP (pas de requestAnimationFrame ni d'écouteur scroll maison).
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { onPage, onScroll, setTransition, stopScroll, startScroll, ease, isTouch, prefersReducedMotion } from '../engine';
+import { onPage, onScroll, setTransition, stopScroll, startScroll, scrollToTarget, ease, isTouch, prefersReducedMotion } from '../engine';
 import { curtainLabels } from '../i18n/routes';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -167,6 +167,23 @@ function menu() {
         .fromTo(slabs[1], { xPercent: 16, yPercent: -16 }, { xPercent: 0, yPercent: 0, autoAlpha: 1, duration: 0.7, ease: ease.out }, '<0.05');
     };
     const links = [...panel.querySelectorAll<HTMLAnchorElement>('.som__list a')];
+    const allLinks = [...panel.querySelectorAll<HTMLAnchorElement>('a[href]')];
+    const onLinkClick = (e: MouseEvent) => {
+      const url = new URL((e.currentTarget as HTMLAnchorElement).href);
+      if (url.pathname !== location.pathname || !url.hash) return; // autre page : le routeur s'en charge
+      e.preventDefault();
+      hide(false);
+      const target = document.getElementById(decodeURIComponent(url.hash.slice(1)));
+      setTimeout(() => {
+        if (target) {
+          scrollToTarget(target);
+          target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        }
+        history.replaceState(history.state, '', url.hash);
+      }, reduced ? 0 : 420);
+    };
+    allLinks.forEach((a) => a.addEventListener('click', onLinkClick));
     const onIntent = (e: Event) => {
       const a = e.currentTarget as HTMLAnchorElement;
       showPreview(a.href, a.dataset.somCode || '', a.querySelector('.roll span')?.textContent || '');
@@ -214,6 +231,7 @@ function menu() {
       openBtn.removeEventListener('click', onOpen); closeBtn.removeEventListener('click', onClose);
       document.removeEventListener('keydown', onKey); document.removeEventListener('astro:before-preparation', onNav);
       links.forEach((a) => { a.removeEventListener('pointerenter', onIntent); a.removeEventListener('focus', onIntent); });
+      allLinks.forEach((a) => a.removeEventListener('click', onLinkClick));
     };
   });
 }
@@ -229,7 +247,7 @@ function indexPreview() {
     box.appendChild(im); document.body.appendChild(box);
     const x = gsap.quickTo(box, 'x', { duration: 0.6, ease: 'power3.out' });
     const y = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3.out' });
-    const rot = gsap.quickTo(box, 'rotate', { duration: 0.8, ease: 'power3.out' });
+    const rot = gsap.quickTo(box, 'rotation', { duration: 0.8, ease: 'power3.out' });
     let lastX = 0; let px = 0; let py = 0; let visible = false;
     const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; x(px); y(py); rot(gsap.utils.clamp(-10, 10, (px - lastX) * 0.5)); lastX = px; };
     const showBox = (e: Event) => {

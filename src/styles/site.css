@@ -666,3 +666,6 @@ html[data-theme='couleur'] .feature::after { background: linear-gradient(to top,
   .figure, .figure + .figure { padding-left: 0; border-left: 0; }
   .ftr__col, .ftr__col:first-of-type { grid-column: span 6; }
 }
+
+/* Contour de focus visible sur les fonds sombres et colorés */
+.som :focus-visible, .sec--ink :focus-visible, .ftr :focus-visible, .phero__band :focus-visible, .feature :focus-visible { outline-color: var(--c-on-dark); }
