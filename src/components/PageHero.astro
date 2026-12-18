@@ -22,7 +22,7 @@ interface Props {
 const { lang, letter, kicker, code = '', title, lead = [], image, alt = '', crumbs = [], position = '50% 50%' } = Astro.props;
 const t = tr(lang);
 ---
-<section class="phero" aria-labelledby="page-title">
+<section class="phero" aria-labelledby="page-title" data-ch={letter}>
   <div class="phero__band">
     <div class="wrap phero__band-in">
       <nav class="phero__crumbs" aria-label={t('Fil d’Ariane', 'Breadcrumb')}>

@@ -25,5 +25,6 @@ export default defineConfig({
     }),
   ],
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  build: { inlineStylesheets: 'auto', format: 'directory' },
+  outDir: process.env.OUT_DIR ?? './dist',
+  build: { inlineStylesheets: 'always', format: 'directory' },
 });

@@ -7,6 +7,7 @@ import { routeMedia } from '../i18n/media';
 import fontUrl from '../assets/fonts/sora-100_800-normal.woff2?url';
 import Header from '../components/Header.astro';
 import symbol from '../assets/logo/symbol.svg?raw';
+import { wordmark } from '../lib/logo';
 import Footer from '../components/Footer.astro';
 import '../styles/tokens.css';
 import '../styles/engine.css';
@@ -143,13 +144,14 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
       <div class="loader__panel loader__panel--a"></div>
       <div class="loader__panel loader__panel--b"></div>
       <div class="loader__center">
-        <div class="loader__mark"><span class="loader__half loader__half--a" set:html={symbol} /><span class="loader__half loader__half--b" set:html={symbol} /></div>
-        <p class="loader__word"><span data-loader-out>BOHARCHI GROUP</span></p>
+        <div class="loader__logo">
+          <div class="loader__mark"><span class="loader__half loader__half--a" set:html={symbol} /><span class="loader__half loader__half--b" set:html={symbol} /></div>
+          <p class="loader__word"><span data-loader-out set:html={wordmark} /></p>
+        </div>
         <p class="loader__tag"><span data-loader-out>{c.cover.tagline}</span></p>
       </div>
       <p class="loader__count"><span data-loader-count>000</span></p>
     </div>
-    <div id="cursor" class="cursor" aria-hidden="true" transition:persist="cursor"><span class="cursor__slab"></span><span class="cursor__label" data-cursor-label></span></div>
     <div id="curtain" transition:persist="curtain" aria-hidden="true">
       <div class="curtain__panel">
         <div class="curtain__fill"></div>

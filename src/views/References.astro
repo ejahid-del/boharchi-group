@@ -104,7 +104,7 @@ const countLabel = (n: number, total: number) => lang === 'en'
       </div>
       <p class="register-count" aria-live="polite" data-count-label data-lang={lang}>{countLabel(register.length, register.length)}</p>
       <div class="table-wrap">
-        <table class="table table--cards">
+        <table class="table table--cards register">
           <caption class="sr-only">{t('Registre des références de projets de BOHARCHI GROUP', 'BOHARCHI GROUP project register')}</caption>
           <thead><tr>{heads.map((h) => <th scope="col">{h}</th>)}</tr></thead>
           <tbody>

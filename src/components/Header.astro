@@ -1,5 +1,6 @@
 ---
 import symbol from '../assets/logo/symbol.svg?raw';
+import { wordmark } from '../lib/logo';
 import { chapters, content, primaryNav, route, tr, type Lang, type RouteKey } from '../i18n';
 import { href, stripBase } from '../lib/url';
 
@@ -16,7 +17,8 @@ const otherHref = href(route(key === 'notFound' ? 'home' : key, other));
   <div class="wrap hdr__in">
     <a class="brand" href={href(route('home', lang))}>
       <span class="brand__mark" set:html={symbol} />
-      <span class="brand__name">BOHARCHI GROUP<small>{c.cover.place}</small><span class="sr-only">, {t('accueil', 'home')}</span></span>
+      <span class="brand__word" set:html={wordmark} />
+      <span class="sr-only">BOHARCHI GROUP, {t('accueil', 'home')}</span>
     </a>
     <nav class="nav" aria-label={t('Navigation principale', 'Main navigation')}>
       {primaryNav(lang).map((item) => (
@@ -41,7 +43,8 @@ const otherHref = href(route(key === 'notFound' ? 'home' : key, other));
   <div class="wrap som__top">
     <a class="brand" href={href(route('home', lang))}>
       <span class="brand__mark" set:html={symbol} />
-      <span class="brand__name">BOHARCHI GROUP<span class="sr-only">, {t('accueil', 'home')}</span></span>
+      <span class="brand__word" set:html={wordmark} />
+      <span class="sr-only">BOHARCHI GROUP, {t('accueil', 'home')}</span>
     </a>
     <button class="som__close" type="button" data-menu-close><span>{t('Fermer', 'Close')}</span><span class="som__x" aria-hidden="true"></span></button>
   </div>

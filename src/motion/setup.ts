@@ -4,6 +4,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { onPage, onScroll, setTransition, setLoaderExit, stopScroll, startScroll, scrollToTarget, ease, isTouch, prefersReducedMotion } from '../engine';
 import { curtainLabels } from '../i18n/routes';
+import { initConstruction } from './construction';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -245,29 +246,70 @@ function indexPreview() {
     box.className = 'preview'; box.setAttribute('aria-hidden', 'true');
     const im = document.createElement('img'); im.alt = ''; im.decoding = 'async';
     box.appendChild(im); document.body.appendChild(box);
-    const x = gsap.quickTo(box, 'x', { duration: 0.6, ease: 'power3.out' });
-    const y = gsap.quickTo(box, 'y', { duration: 0.6, ease: 'power3.out' });
+    const x = gsap.quickTo(box, 'x', { duration: 0.5, ease: 'power3.out' });
+    const y = gsap.quickTo(box, 'y', { duration: 0.5, ease: 'power3.out' });
     const rot = gsap.quickTo(box, 'rotation', { duration: 0.8, ease: 'power3.out' });
-    let lastX = 0; let px = 0; let py = 0; let visible = false;
-    const move = (e: PointerEvent) => { px = e.clientX; py = e.clientY; x(px); y(py); rot(gsap.utils.clamp(-10, 10, (px - lastX) * 0.5)); lastX = px; };
-    const showBox = (e: Event) => {
-      const src = mediaFor((e.currentTarget as HTMLAnchorElement).href);
-      if (!src) return;
-      if (im.src !== new URL(src, location.href).href) im.src = src;
-      if (!visible) { visible = true; gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.5, ease: ease.out }); }
+    let current: HTMLAnchorElement | null = null; let visible = false; let lastX = 0; let quietAt = 0;
+    const textRight = (a: HTMLElement) => {
+      const l = a.querySelector('.index__label');
+      if (!l) return a.getBoundingClientRect().left;
+      const rg = document.createRange(); rg.selectNodeContents(l);
+      return rg.getBoundingClientRect().right;
     };
-    const hideBox = () => { if (!visible) return; visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.8, duration: 0.35, ease: ease.out }); };
-    gsap.set(box, { scale: 0.8 });
-    links.forEach((a) => { a.addEventListener('pointerenter', showBox); a.addEventListener('pointerleave', hideBox); a.addEventListener('pointerdown', hideBox); });
-    document.addEventListener('astro:before-preparation', hideBox);
+    // L'image se pose entre la fin du libellé et la flèche ; sans place, rien ne s'affiche.
+    const place = (a: HTMLElement, instant: boolean) => {
+      const r = a.getBoundingClientRect();
+      const room = r.right - 56 - (textRight(a) + 28);
+      const size = Math.round(Math.min(300, r.width * 0.36, room));
+      if (size < 120) return false;
+      gsap.set(box, { width: size, height: size });
+      const left = r.right - 56 - size; const top = r.top + r.height / 2;
+      if (instant) gsap.set(box, { x: left, y: top }); else { x(left); y(top); }
+      return true;
+    };
+    const hideBox = () => {
+      current = null;
+      if (!visible) return;
+      visible = false; gsap.to(box, { autoAlpha: 0, scale: 0.85, duration: 0.3, ease: ease.out });
+    };
+    const showFor = (a: HTMLAnchorElement) => {
+      if (performance.now() < quietAt) return;
+      const src = mediaFor(a.href);
+      if (!src) return;
+      const first = !visible;
+      if (!place(a, first)) { hideBox(); return; }
+      current = a;
+      if (im.src !== new URL(src, location.href).href) im.src = src;
+      if (first) { visible = true; gsap.to(box, { autoAlpha: 1, scale: 1, duration: 0.45, ease: ease.out }); }
+    };
+    const enter = (e: Event) => showFor(e.currentTarget as HTMLAnchorElement);
+    const move = (e: PointerEvent) => {
+      if (visible) rot(gsap.utils.clamp(-6, 6, (e.clientX - lastX) * 0.4));
+      lastX = e.clientX;
+      if (!visible && performance.now() >= quietAt) {
+        const a = (e.target as Element | null)?.closest?.('a.index__link') as HTMLAnchorElement | null;
+        if (a) showFor(a);
+      }
+    };
+    gsap.set(box, { scale: 0.85 });
+    const lists = [...new Set(links.map((a) => a.closest('ul, ol') ?? a.parentElement!))];
+    links.forEach((a) => { a.addEventListener('pointerenter', enter); a.addEventListener('pointerdown', hideBox); });
+    lists.forEach((l) => l.addEventListener('pointerleave', hideBox));
+    const wheel = () => { quietAt = performance.now() + 300; hideBox(); };
     addEventListener('pointermove', move, { passive: true });
-    const off = onScroll(() => { const el = document.elementFromPoint(px, py); if (!el || !el.closest('a.index__link')) hideBox(); });
-    return () => { removeEventListener('pointermove', move); off(); box.remove(); document.removeEventListener('astro:before-preparation', hideBox); links.forEach((a) => { a.removeEventListener('pointerenter', showBox); a.removeEventListener('pointerleave', hideBox); a.removeEventListener('pointerdown', hideBox); }); };
+    addEventListener('wheel', wheel, { passive: true });
+    document.addEventListener('astro:before-preparation', hideBox);
+    const off = onScroll(() => { quietAt = performance.now() + 300; hideBox(); });
+    return () => {
+      off(); box.remove();
+      removeEventListener('pointermove', move); removeEventListener('wheel', wheel);
+      document.removeEventListener('astro:before-preparation', hideBox);
+      links.forEach((a) => { a.removeEventListener('pointerenter', enter); a.removeEventListener('pointerdown', hideBox); });
+      lists.forEach((l) => l.removeEventListener('pointerleave', hideBox));
+    };
   });
 }
 
-/* ── Signature : la photo vue à travers les deux dalles du symbole (accueil) ──
-   Un seul pilote : intro (open 1→0), défilement (sep 0→1) et repos (pointeur, temps). */
 function symbolDriver() {
   onPage(({ intro }) => {
     const root = document.querySelector<HTMLElement>('[data-symbol]');
@@ -277,8 +319,10 @@ function symbolDriver() {
     if (slabs.length !== 2 || prefersReducedMotion()) return;
     const st = { open: 1, sep: 0, ix: 0 };
     const aim = { x: 0 };
+    let w = root.clientWidth;
+    const ro = new ResizeObserver(() => { w = root.clientWidth; });
+    ro.observe(root);
     const apply = () => {
-      const w = root.clientWidth;
       const t = gsap.ticker.time;
       const drift = (Math.sin(t * 0.55) * 0.012 + st.ix * 0.016) * w; // respiration du plan de coupe
       const d = (st.open * 0.24 + st.sep * 0.06) * w + drift;
@@ -305,7 +349,7 @@ function symbolDriver() {
       apply();
     };
     const vis = ScrollTrigger.create({ trigger: root, start: 'top bottom', end: 'bottom top', onToggle: (s) => (s.isActive ? gsap.ticker.add(tick) : gsap.ticker.remove(tick)) });
-    return () => { gsap.ticker.remove(tick); vis.kill(); offScroll(); removeEventListener('pointermove', move); };
+    return () => { gsap.ticker.remove(tick); vis.kill(); offScroll(); ro.disconnect(); removeEventListener('pointermove', move); };
   });
 }
 
@@ -329,6 +373,7 @@ function marquee() {
     const track = document.querySelector<HTMLElement>('[data-marquee] [data-track]');
     if (!track || prefersReducedMotion()) return;
     const loop = gsap.to(track, { xPercent: -50, ease: 'none', duration: 38, repeat: -1 });
+    ScrollTrigger.create({ trigger: track.parentElement!, start: 'top bottom', end: 'bottom top', onToggle: (st) => (st.isActive ? loop.resume() : loop.pause()) });
     const off = onScroll(({ velocity }) => {
       const dir = velocity < 0 ? -1 : 1;
       gsap.to(loop, { timeScale: dir * (1 + Math.min(Math.abs(velocity) / 8, 4)), duration: 0.5, overwrite: true });
@@ -396,7 +441,7 @@ function heroIdle() {
     const letter = hero.querySelector<HTMLElement>('.phero__letter');
     const img = hero.querySelector<HTMLElement>('.phero__media img');
     if (letter) tweens.push(gsap.to(letter, { x: 12, y: -12, duration: 6.5, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
-    if (img) tweens.push(gsap.fromTo(img, { scale: 1 }, { scale: 1.07, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
+    if (img && !isTouch()) tweens.push(gsap.fromTo(img, { scale: 1 }, { scale: 1.07, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 }));
     ScrollTrigger.create({ trigger: hero, start: 'top bottom', end: 'bottom top', onToggle: (s) => tweens.forEach((t) => (s.isActive ? t.resume() : t.pause())) });
   });
 }
@@ -417,6 +462,7 @@ function velocitySkew() {
 
 export function setupMotion() {
   brandIntro();
+  initConstruction();
   footerFill();
   heroIdle();
   velocitySkew();
