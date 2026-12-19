@@ -134,6 +134,16 @@ graph.push(...schema.map((s) => ({ ...s, ...(s.provider ? { provider: orgRef } :
           if (q === 'couleur' || q === 'nb') localStorage.setItem('boharchi-theme', q);
           if (localStorage.getItem('boharchi-theme') === 'couleur') d.dataset.theme = 'couleur';
         } catch (e) {}
+        // Filet de sécurité : si le script des animations n'a pas démarré (navigateur trop ancien, réseau coupé),
+        // on lève le masquage d'entrée pour que tout le texte reste lisible, sans animation.
+        var rescue = function () {
+          if (window.__bhReady) return;
+          d.classList.remove('motion', 'has-intro');
+          var l = document.getElementById('loader');
+          if (l && l.parentNode) l.parentNode.removeChild(l);
+        };
+        document.addEventListener('DOMContentLoaded', function () { setTimeout(rescue, 400); });
+        setTimeout(rescue, 9000);
       })();
     </script>
     <ClientRouter fallback="swap" />

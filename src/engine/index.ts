@@ -64,6 +64,8 @@ export async function boot(setup?: () => void) {
   initCursor();
   setup?.();
   initPage();
+  // Signal lu par le filet de sécurité de Base.astro : les animations ont bien démarré.
+  (window as Window & { __bhReady?: boolean }).__bhReady = true;
   await runLoader();
   startScroll();
   intro?.play();

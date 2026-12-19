@@ -9,6 +9,7 @@ html {
   color: var(--c-fg);
 }
 body {
+  min-height: 100vh; /* repli pour les navigateurs sans dvh (iOS < 15.4) */
   min-height: 100dvh;
   font-family: var(--f-body);
   font-size: var(--t-body);
@@ -20,6 +21,12 @@ body {
   text-rendering: optimizeLegibility;
   font-kerning: normal;
   overflow-x: clip;
+}
+/* Repli pour les navigateurs sans overflow: clip (iOS < 16). En @supports, car le minifieur
+   fusionne deux déclarations successives et ne garderait que clip. */
+@supports not (overflow: clip) {
+  body { overflow-x: hidden; }
+  .lenis:not(.lenis-autoToggle).lenis-stopped, .btn, .som__list .roll { overflow: hidden; }
 }
 img, picture, video, canvas, svg { display: block; max-width: 100%; }
 img { height: auto; }
